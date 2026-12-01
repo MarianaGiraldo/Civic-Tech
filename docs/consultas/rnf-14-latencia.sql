@@ -1,5 +1,7 @@
 -- RNF-14: el 95 % de las alertas sale en menos de 30 s.
 -- Latencia de cada alerta = notificacion.enviado_en - evento.creado_en (las dos con el reloj de la base).
+-- Mide hasta que el servicio de push (FCM, Apple, Mozilla o Windows) acepta el envío, no hasta que la
+-- alerta llega al celular: esa parte depende del servicio y del celular y no queda registrada aquí.
 -- Correr en el editor SQL de Supabase. Cambiar el rango de fechas según la prueba.
 select
   count(*)                                                             as alertas,
