@@ -5,7 +5,7 @@ import { nuevoToken, usarApi } from './servidor.js';
 const pedir = usarApi();
 const enviador = usarEnviadorFalso();
 
-const suscripcion = (endpoint = 'https://push.ejemplo/abc') => ({
+const suscripcion = (endpoint = 'https://fcm.googleapis.com/fcm/send/abc') => ({
   endpoint,
   keys: { p256dh: 'clave-p256dh', auth: 'clave-auth' },
 });
@@ -51,12 +51,12 @@ describe('POST /push/prueba', () => {
 
   it.each([404, 410])('detecta la suscripción caducada cuando el servicio responde %i', async (codigo) => {
     const token = await nuevoToken(pedir);
-    enviador.responderCon('https://push.ejemplo/vieja', codigo);
+    enviador.responderCon('https://fcm.googleapis.com/fcm/send/vieja', codigo);
 
     const { status, cuerpo } = await pedir('/push/prueba', {
       metodo: 'POST',
       token,
-      cuerpo: suscripcion('https://push.ejemplo/vieja'),
+      cuerpo: suscripcion('https://fcm.googleapis.com/fcm/send/vieja'),
     });
 
     expect(status).toBe(200);
@@ -65,22 +65,42 @@ describe('POST /push/prueba', () => {
 
   it('informa la falla del servicio sin marcarla como caducada', async () => {
     const token = await nuevoToken(pedir);
-    enviador.responderCon('https://push.ejemplo/falla', 500);
+    enviador.responderCon('https://fcm.googleapis.com/fcm/send/falla', 500);
 
-    const { cuerpo } = await pedir('/push/prueba', { metodo: 'POST', token, cuerpo: suscripcion('https://push.ejemplo/falla') });
+    const { cuerpo } = await pedir('/push/prueba', { metodo: 'POST', token, cuerpo: suscripcion('https://fcm.googleapis.com/fcm/send/falla') });
 
     expect(cuerpo).toEqual({ ok: false, status: 500, caducada: false });
   });
 
   it.each([
     ['sin endpoint', { keys: { p256dh: 'a', auth: 'b' } }],
-    ['con un endpoint que no es https', { endpoint: 'http://push.ejemplo/x', keys: { p256dh: 'a', auth: 'b' } }],
-    ['sin llaves', { endpoint: 'https://push.ejemplo/x' }],
+    ['con un endpoint que no es https', { endpoint: 'http://fcm.googleapis.com/fcm/send/x', keys: { p256dh: 'a', auth: 'b' } }],
+    ['sin llaves', { endpoint: 'https://fcm.googleapis.com/fcm/send/x' }],
+    ['con un host que no es un servicio de push', { endpoint: 'https://ejemplo.com/push', keys: { p256dh: 'a', auth: 'b' } }],
+    ['con un host que imita a uno real', { endpoint: 'https://fcm.googleapis.com.ejemplo.com/x', keys: { p256dh: 'a', auth: 'b' } }],
+    ['con un subdominio de un host exacto', { endpoint: 'https://otro.fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }],
+    ['con usuario en la URL', { endpoint: 'https://a@fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }],
+    ['con un puerto distinto de 443', { endpoint: 'https://fcm.googleapis.com:8443/x', keys: { p256dh: 'a', auth: 'b' } }],
+    ['con un endpoint que no es una URL', { endpoint: 'https://', keys: { p256dh: 'a', auth: 'b' } }],
   ])('responde 422 %s y no envía nada', async (_caso, cuerpo) => {
     const token = await nuevoToken(pedir);
 
     expect((await pedir('/push/prueba', { metodo: 'POST', token, cuerpo })).status).toBe(422);
     expect(enviador.llamadas).toHaveLength(0);
+  });
+
+  it.each([
+    'https://fcm.googleapis.com/fcm/send/abc',
+    'https://web.push.apple.com/QGx',
+    'https://updates.push.services.mozilla.com/wpush/v2/abc',
+    'https://wns2-par02p.notify.windows.com/w/?token=abc',
+  ])('acepta el servicio de push real %s', async (endpoint) => {
+    const token = await nuevoToken(pedir);
+
+    const { status } = await pedir('/push/prueba', { metodo: 'POST', token, cuerpo: suscripcion(endpoint) });
+
+    expect(status).toBe(200);
+    expect(enviador.llamadas).toHaveLength(1);
   });
 
   it('responde 401 sin token', async () => {
