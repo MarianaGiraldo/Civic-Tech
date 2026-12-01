@@ -10,3 +10,12 @@ export function obtenerEventosCerca({ lat, lon, radio }) {
 export function obtenerEvento(id) {
   return pedir(`/eventos/${encodeURIComponent(id)}`);
 }
+
+/** PUT /eventos/{id}/confirmacion → { estado, contador, vence_en, mi_confirmacion }. */
+export function confirmarEvento(id, tipo) {
+  return pedir(`/eventos/${encodeURIComponent(id)}/confirmacion`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ tipo }),
+  });
+}
