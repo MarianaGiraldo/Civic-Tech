@@ -5,31 +5,34 @@ import { Icon } from '../../components/ui/Icon.jsx';
 import { Notice } from '../../components/ui/Notice.jsx';
 import styles from './ReportConfirmation.module.css';
 
-export function ReportConfirmation({ resultado, onVerEvento, onInicio }) {
+export function ReportConfirmation({ resultado, onVolver }) {
+  const avisados = resultado.vecinos_avisados;
   return (
     <section className={styles.confirmacion} aria-labelledby="titulo-confirmacion">
       <span className={styles.icono}>
         <Icon name="check" size={48} />
       </span>
       <h2 id="titulo-confirmacion" className={styles.titulo} tabIndex={-1}>
-        {resultado.sumado ? 'Alguien ya lo había reportado' : 'Avisamos a tus vecinos'}
+        {resultado.sumado ? 'Un incidente, una sola alerta.' : 'Tu aviso ayuda a quienes están cerca.'}
       </h2>
       {resultado.sumado ? (
-        <p>
-          Sumamos tu reporte al que ya estaba en el mapa.{' '}
-          {resultado.contador === 1 ? 'Lo reportaste tú.' : `Ya son ${resultado.contador} vecinos que lo vieron.`}
-        </p>
+        <>
+          <p className={styles.dato}>Ya lo habían reportado</p>
+          <p>
+            Sumamos tu confirmación al mismo evento.{' '}
+            {resultado.contador === 1 ? 'Ya va 1 vecino' : `Ya van ${resultado.contador} vecinos`} y no enviamos otra alerta.
+          </p>
+        </>
       ) : (
-        <p>Tu reporte ya está en el mapa…</p>
+        <>
+          <p className={styles.dato}>{avisados === 1 ? 'Avisamos a 1 vecino' : `Avisamos a ${avisados} vecinos`}</p>
+          <Notice variant="advertencia" icon="telefono">
+            <p>Tu reporte ya está en el mapa. Los bomberos y la policía no reciben este aviso: si es grave, llama al 123.</p>
+          </Notice>
+        </>
       )}
-      <Notice variant="advertencia" icon="telefono">
-        <p>Los bomberos y la policía no reciben este aviso: si es grave, llama al 123.</p>
-      </Notice>
-      <Button block onClick={() => onVerEvento(resultado.evento_id)}>
-        Ver en el mapa
-      </Button>
-      <Button block variant="secundario" onClick={onInicio}>
-        Volver al inicio
+      <Button block onClick={onVolver}>
+        Volver al mapa
       </Button>
     </section>
   );

@@ -19,8 +19,8 @@ export function useReportForm() {
   /** Marca lo que falta. Devuelve true si se puede enviar. */
   function validar() {
     const nuevos = {
-      categoria: categoriaId ? undefined : 'Elige qué pasó',
-      gravedad: gravedad ? undefined : 'Elige la gravedad',
+      categoria: categoriaId ? undefined : 'Elige qué pasa',
+      gravedad: gravedad ? undefined : 'Elige la gravedad para enviar',
     };
     setErrores(nuevos);
     return !nuevos.categoria && !nuevos.gravedad;
