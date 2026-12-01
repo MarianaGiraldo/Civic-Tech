@@ -6,6 +6,7 @@ import { navegar, useRuta } from './hooks/useRuta.js';
 import { ConsentPage } from './pages/ConsentPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { PushTestPage } from './pages/PushTestPage.jsx';
+import { ReportPage } from './pages/ReportPage.jsx';
 import styles from './App.module.css';
 
 /** Pantalla a la que va la persona justo después de aceptar el aviso. */
@@ -47,5 +48,6 @@ export function App() {
     );
   }
 
+  if (ruta === '/reportar') return <ReportPage />;
   return <HomePage />;
 }
