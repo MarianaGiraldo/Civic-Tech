@@ -1,0 +1,12 @@
+.contenido {
+  display: grid;
+  gap: var(--espacio-16);
+  justify-items: start;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-16);
+}
+
+.contenido p {
+  margin: 0;
+}
