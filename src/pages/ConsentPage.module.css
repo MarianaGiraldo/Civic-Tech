@@ -34,3 +34,47 @@
 .error {
   color: var(--peligro-fuerte);
 }
+
+.tarjeta {
+  display: grid;
+  gap: var(--espacio-12);
+  padding: var(--espacio-16);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--radio-tarjeta);
+}
+
+.puntos {
+  display: grid;
+  gap: var(--espacio-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.puntos li {
+  display: flex;
+  gap: var(--espacio-8);
+  align-items: flex-start;
+}
+
+.aviso summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.aviso[open] {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.iconoGrande {
+  color: var(--texto-secundario);
+}
+
+.paso {
+  text-align: center;
+  color: var(--texto-secundario);
+}
