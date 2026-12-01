@@ -1,10 +1,24 @@
 // ReportPage (seam 4 del #1): US-01, US-02 y US-15 con geolocalización falsa.
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/App.jsx';
 import { conConsentimientoAceptado, usarApiFalsa } from './api-falsa.js';
 import { ponerConexion, usarGpsFalso } from './gps-falso.js';
+
+// Leaflet no dibuja en jsdom: el mapa falso confirma su centro o un punto movido.
+vi.mock('../../src/components/ui/PointPickerMap.jsx', () => ({
+  PointPickerMap: ({ center, label, onConfirm }) => (
+    <div role="application" aria-label={label} data-centro={`${center.lat},${center.lon}`}>
+      <button type="button" onClick={() => onConfirm({ lat: center.lat, lon: center.lon })}>
+        Usar este punto
+      </button>
+      <button type="button" onClick={() => onConfirm({ lat: 4.7, lon: -74.1 })}>
+        Mover el mapa y usar el punto
+      </button>
+    </div>
+  ),
+}));
 
 const RESPUESTA = { evento_id: 'e1', sumado: false, vecinos_avisados: 3, contador: 1 };
 
@@ -125,7 +139,74 @@ describe('US-01: reportar con 3 toques', () => {
   });
 });
 
+async function elegirYEnviar(usuario) {
+  await usuario.click(await screen.findByRole('radio', { name: 'Seguridad' }));
+  await usuario.click(screen.getByRole('radio', { name: 'Media' }));
+  await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
+}
+
 describe('US-02: la ubicación sale del GPS', () => {
+  it('con precisión de 50 m exactos no pide confirmar en el mapa', async () => {
+    usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 50 });
+    const llamadas = abrirReporte();
+
+    await elegirYEnviar(userEvent.setup());
+
+    expect(screen.queryByRole('application')).not.toBeInTheDocument();
+    expect(posts(llamadas)[0].cuerpo).toMatchObject({ precision_m: 50, punto_manual: false });
+  });
+
+  it('con precisión peor que 50 m pide confirmar el punto en el mapa antes de enviar (pantalla 19)', async () => {
+    usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 80 });
+    const llamadas = abrirReporte();
+    const usuario = userEvent.setup();
+
+    expect(await screen.findByText('Tu ubicación no es precisa (80 m)')).toBeInTheDocument();
+    expect(screen.getByRole('application', { name: 'Mapa para marcar dónde pasó' })).toHaveAttribute('data-centro', '4.6,-74.08');
+    await elegirYEnviar(usuario);
+    expect(posts(llamadas)).toHaveLength(0);
+
+    await usuario.click(screen.getByRole('button', { name: 'Usar este punto' }));
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    expect(posts(llamadas)[0].cuerpo).toMatchObject({ lat: 4.6, lon: -74.08, precision_m: 80, punto_manual: false });
+  });
+
+  it('con GPS impreciso, si la persona mueve el punto se envía como punto manual', async () => {
+    usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 200 });
+    const llamadas = abrirReporte();
+    const usuario = userEvent.setup();
+
+    await usuario.click(await screen.findByRole('button', { name: 'Mover el mapa y usar el punto' }));
+    await elegirYEnviar(usuario);
+
+    expect(posts(llamadas)[0].cuerpo).toMatchObject({ lat: 4.7, lon: -74.1, precision_m: null, punto_manual: true });
+  });
+
+  it('con el GPS negado deja marcar el punto, avisa que será menos preciso y envía punto_manual = true (pantalla 13)', async () => {
+    usarGpsFalso({ error: 1 });
+    const llamadas = abrirReporte();
+    const usuario = userEvent.setup();
+
+    expect(await screen.findByText('No tenemos tu ubicación')).toBeInTheDocument();
+    expect(screen.getByText(/El reporte será menos preciso/)).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Mover el mapa y usar el punto' }));
+    await elegirYEnviar(usuario);
+
+    expect(posts(llamadas)[0].cuerpo).toMatchObject({ lat: 4.7, lon: -74.1, precision_m: null, punto_manual: true });
+  });
+
+  it('con el GPS negado, el centro del mapa sin mover también cuenta como punto manual', async () => {
+    usarGpsFalso({ error: 1 });
+    const llamadas = abrirReporte();
+    const usuario = userEvent.setup();
+
+    await usuario.click(await screen.findByRole('button', { name: 'Usar este punto' }));
+    await elegirYEnviar(usuario);
+
+    expect(posts(llamadas)[0].cuerpo).toMatchObject({ punto_manual: true, precision_m: null });
+  });
+
   it('con GPS preciso muestra "Ubicación detectada · precisión N m"', async () => {
     usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 12.4 });
     abrirReporte();
