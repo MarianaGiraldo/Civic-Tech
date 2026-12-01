@@ -31,6 +31,8 @@ export function EventDetailPage({ id }) {
     setErrorConfirmacion(null);
     try {
       const { estado: nuevoEstado, contador, vence_en, mi_confirmacion } = await confirmarEvento(id, tipo);
+      // Su "Ya no está" fue el segundo y el evento venció: se recarga para mostrar el motivo.
+      if (nuevoEstado !== 'ACTIVO') return await cargar();
       setEstado((e) => ({ tipo: 'listo', evento: { ...e.evento, estado: nuevoEstado, contador, vence_en, mi_confirmacion } }));
     } catch (error) {
       if (error.status === 410) await cargar(); // ya venció: se muestra como vencido.

@@ -176,14 +176,21 @@ describe('EventConfirmation (US-24)', () => {
     expect(await screen.findByText('Si otro vecino también lo confirma, dejamos de mostrarlo en el mapa.')).toBeInTheDocument();
   });
 
-  it('si con su "Ya no está" el evento vence, lo muestra como vencido y quita los botones', async () => {
+  it('si con su "Ya no está" el evento vence, lo muestra vencido con el motivo y quita los botones', async () => {
+    let vencido = false;
     abrir('/eventos/e1', {
-      'PUT /eventos/:id/confirmacion': () => ({ estado: 'VENCIDO', contador: 1, vence_en: hace(-60), mi_confirmacion: 'ya_no_esta' }),
+      'GET /eventos/:id': () =>
+        vencido ? detalle({ estado: 'VENCIDO', motivo_vencimiento: 'ya_no_esta', mi_confirmacion: 'ya_no_esta' }) : detalle(),
+      'PUT /eventos/:id/confirmacion': () => {
+        vencido = true;
+        return { estado: 'VENCIDO', contador: 1, vence_en: hace(-60), mi_confirmacion: 'ya_no_esta' };
+      },
     });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ya no está' }));
 
     expect(await screen.findByRole('heading', { name: 'Este evento ya no está activo' })).toBeInTheDocument();
+    expect(screen.getByText(/Dos vecinos confirmaron que ya no está/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sigue ahí' })).not.toBeInTheDocument();
   });
 
