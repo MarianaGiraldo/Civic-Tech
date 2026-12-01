@@ -48,6 +48,24 @@ describe('registrar_reporte', () => {
     expect(r).toMatchObject({ evento_id: creado.evento_id, sumado: true });
   });
 
+  it.each([0, 10, 45, 100, 150, 225, 290])('a exactamente 50 m con azimut %i° también se suma', async (azimut) => {
+    const [a, b] = [await nuevoDispositivo(), await nuevoDispositivo()];
+    const creado = await registrarReporte({ dispositivoId: a });
+
+    const r = await registrarReporte({ dispositivoId: b, punto: await proyectar(P, 50, azimut) });
+
+    expect(r).toMatchObject({ evento_id: creado.evento_id, sumado: true });
+  });
+
+  it('a 50,01 m ya no se suma', async () => {
+    const [a, b] = [await nuevoDispositivo(), await nuevoDispositivo()];
+    await registrarReporte({ dispositivoId: a });
+
+    const r = await registrarReporte({ dispositivoId: b, punto: await proyectar(P, 50.01, 100) });
+
+    expect(r.sumado).toBe(false);
+  });
+
   it('a 51 m crea un evento nuevo', async () => {
     const [a, b] = [await nuevoDispositivo(), await nuevoDispositivo()];
     const creado = await registrarReporte({ dispositivoId: a });
