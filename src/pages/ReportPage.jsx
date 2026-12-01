@@ -7,6 +7,7 @@ import { Icon } from '../components/ui/Icon.jsx';
 import { Notice } from '../components/ui/Notice.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
 import { CategoryPicker } from '../features/reportes/CategoryPicker.jsx';
+import { debeMostrarAviso123, EmergencyCallNotice } from '../features/reportes/EmergencyCallNotice.jsx';
 import { LocationStatus, PRECISION_MAXIMA_M } from '../features/reportes/LocationStatus.jsx';
 import { ReportConfirmation } from '../features/reportes/ReportConfirmation.jsx';
 import { SeverityPicker } from '../features/reportes/SeverityPicker.jsx';
@@ -122,6 +123,12 @@ export function ReportPage() {
             />
           )}
           <SeverityPicker value={formulario.gravedad} onChange={formulario.elegirGravedad} error={formulario.errores.gravedad} />
+          <EmergencyCallNotice
+            visible={debeMostrarAviso123(
+              categorias?.find((c) => c.id === formulario.categoriaId),
+              formulario.gravedad,
+            )}
+          />
           <LocationStatus
             gps={gps}
             marcado={marcado}
