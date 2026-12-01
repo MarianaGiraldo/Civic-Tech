@@ -11,7 +11,7 @@ import { IosInstallGuide } from '../features/alertas/IosInstallGuide.jsx';
 import { iosSinInstalar } from '../features/alertas/plataforma.js';
 import { RadiusPicker } from '../features/alertas/RadiusPicker.jsx';
 import { usePushSubscription } from '../features/alertas/usePushSubscription.js';
-import { CENTRO_POR_DEFECTO } from '../features/reportes/LocationStatus.jsx';
+import { CENTRO_POR_DEFECTO, PRECISION_MAXIMA_M } from '../features/reportes/LocationStatus.jsx';
 import { useGeolocation } from '../hooks/useGeolocation.js';
 import { navegar } from '../hooks/useRuta.js';
 import styles from './AlertsSetupPage.module.css';
@@ -26,8 +26,12 @@ export function AlertsSetupPage() {
   const [guardado, setGuardado] = useState({ estado: 'editando' });
   const enIosSinInstalar = iosSinInstalar();
 
-  const zona = zonaMarcada ?? (pidiendoUbicacion && gps.estado === 'listo' ? { lat: gps.posicion.lat, lon: gps.posicion.lon } : null);
-  const sinGps = pidiendoUbicacion && (gps.estado === 'negado' || gps.estado === 'no-disponible');
+  const leido = pidiendoUbicacion && gps.estado === 'listo';
+  const preciso = leido && gps.posicion.precision <= PRECISION_MAXIMA_M;
+  const zona = zonaMarcada ?? (preciso ? { lat: gps.posicion.lat, lon: gps.posicion.lon } : null);
+  // Sin GPS (negado, sin señal o cualquier otra falla) se marca la zona en el mapa; con GPS impreciso, se confirma.
+  const sinGps = pidiendoUbicacion && gps.estado !== 'buscando' && gps.estado !== 'listo';
+  const impreciso = leido && !preciso;
 
   async function activarNotificaciones() {
     try {
@@ -81,12 +85,21 @@ export function AlertsSetupPage() {
             <p className={styles.hecho} role="status">
               <Icon name="check" /> {zonaMarcada ? 'Zona marcada en el mapa' : 'Ubicación activada'}
             </p>
-          ) : sinGps ? (
+          ) : sinGps || impreciso ? (
             <>
-              <Notice variant="advertencia" icon="ubicacion" title="No tenemos tu ubicación">
+              <Notice
+                variant="advertencia"
+                icon="ubicacion"
+                title={impreciso ? `Tu ubicación no es precisa (${Math.round(gps.posicion.precision)} m)` : 'No tenemos tu ubicación'}
+              >
                 <p>Marca en el mapa el punto alrededor del cual quieres recibir alertas.</p>
               </Notice>
-              <PointPickerMap center={CENTRO_POR_DEFECTO} zoom={13} label="Mapa para marcar tu zona" onConfirm={setZonaMarcada} />
+              <PointPickerMap
+                center={impreciso ? gps.posicion : CENTRO_POR_DEFECTO}
+                zoom={impreciso ? 16 : 13}
+                label="Mapa para marcar tu zona"
+                onConfirm={setZonaMarcada}
+              />
             </>
           ) : (
             <Button block variant="secundario" icon={<Icon name="ubicacion" />} onClick={() => setPidiendoUbicacion(true)} disabled={pidiendoUbicacion}>
