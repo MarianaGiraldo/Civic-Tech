@@ -6,7 +6,7 @@ import styles from './Picker.module.css';
 export function SeverityPicker({ value, onChange, error }) {
   return (
     <fieldset className={`${styles.grupo} ${error ? styles.invalido : ''}`} aria-describedby={error ? 'error-gravedad' : undefined}>
-      <legend className={styles.titulo}>¿Qué tan grave es?</legend>
+      <legend className={styles.titulo}>2. ¿Qué tan grave?</legend>
       <div className={`${styles.opciones} ${styles.opcionesGravedad}`}>
         {GRAVEDADES.map(({ valor, texto, icono }) => (
           <label key={valor} className={styles.opcion}>
