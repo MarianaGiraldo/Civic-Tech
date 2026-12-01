@@ -48,7 +48,7 @@ async function leer(respuesta) {
   return cuerpo;
 }
 
-function plataforma() {
+export function plataforma() {
   const { userAgent, maxTouchPoints } = navigator;
   if (/android/i.test(userAgent)) return 'android';
   // El iPad con iPadOS se presenta como Mac; se distingue por la pantalla táctil.

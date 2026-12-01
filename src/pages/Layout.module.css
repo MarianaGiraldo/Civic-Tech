@@ -54,3 +54,16 @@
     height: 100%;
   }
 }
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tamano-area-tactil);
+  height: var(--tamano-area-tactil);
+  border: 0;
+  border-radius: var(--radio-completo);
+  color: var(--icono-principal);
+  background: transparent;
+  cursor: pointer;
+}
