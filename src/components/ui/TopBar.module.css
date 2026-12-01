@@ -9,7 +9,27 @@
 }
 
 .titulo {
+  flex: 1;
   margin: 0;
   font: var(--tipo-titulo-3);
   color: var(--texto-principal);
+}
+
+.atras {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tamano-area-tactil);
+  height: var(--tamano-area-tactil);
+  margin-left: calc(-1 * var(--espacio-12));
+  border: 0;
+  border-radius: var(--radio-completo);
+  color: var(--icono-principal);
+  background: transparent;
+  cursor: pointer;
+}
+
+.acciones {
+  display: flex;
+  gap: var(--espacio-4);
 }
