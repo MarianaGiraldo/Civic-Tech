@@ -4,8 +4,10 @@ import { borrarSuscripcion, guardarSuscripcion, obtenerSuscripcion } from '../ap
 import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
 import { Notice } from '../components/ui/Notice.jsx';
+import { PointPickerMap } from '../components/ui/PointPickerMap.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
 import { RadiusPicker } from '../features/alertas/RadiusPicker.jsx';
+import { PRECISION_MAXIMA_M } from '../features/reportes/LocationStatus.jsx';
 import { useGeolocation } from '../hooks/useGeolocation.js';
 import { navegar } from '../hooks/useRuta.js';
 import styles from './MyAlertsPage.module.css';
@@ -14,6 +16,7 @@ export function MyAlertsPage() {
   const [estado, setEstado] = useState({ tipo: 'cargando' });
   const [mensaje, setMensaje] = useState(null);
   const [moviendo, setMoviendo] = useState(false);
+  const [porConfirmar, setPorConfirmar] = useState(null);
   const gps = useGeolocation({ activo: moviendo });
 
   useEffect(() => {
@@ -30,9 +33,19 @@ export function MyAlertsPage() {
       setMensaje({ variante: 'peligro', texto: 'No pudimos leer tu ubicación. Revisa el permiso de ubicación.' });
       return;
     }
-    cambiar({ zona: { lat: gps.posicion.lat, lon: gps.posicion.lon } }, 'Movimos tu zona a donde estás ahora.');
+    if (gps.posicion.precision > PRECISION_MAXIMA_M) {
+      // GPS impreciso: la persona confirma el punto en el mapa antes de guardarlo.
+      setPorConfirmar(gps.posicion);
+      return;
+    }
+    moverZona(gps.posicion);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moviendo, gps.estado]);
+
+  function moverZona({ lat, lon }) {
+    setPorConfirmar(null);
+    cambiar({ zona: { lat, lon } }, 'Movimos tu zona a donde estás ahora.');
+  }
 
   async function cambiar(cambios, textoOk) {
     setMensaje(null);
@@ -90,6 +103,14 @@ export function MyAlertsPage() {
             <Button block variant="secundario" icon={<Icon name="ubicacion" />} onClick={() => setMoviendo(true)} disabled={moviendo}>
               {moviendo ? 'Buscando tu ubicación…' : 'Usar mi ubicación actual'}
             </Button>
+            {porConfirmar && (
+              <>
+                <Notice variant="advertencia" icon="ubicacion" title={`Tu ubicación no es precisa (${Math.round(porConfirmar.precision)} m)`}>
+                  <p>Mueve el mapa hasta que el pin quede en tu zona y toca "Usar este punto".</p>
+                </Notice>
+                <PointPickerMap center={porConfirmar} zoom={16} label="Mapa para confirmar tu zona" onConfirm={moverZona} />
+              </>
+            )}
             {mensaje && (
               <p role={mensaje.variante === 'peligro' ? 'alert' : 'status'} className={styles[mensaje.variante]}>
                 {mensaje.texto}

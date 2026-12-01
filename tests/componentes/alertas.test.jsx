@@ -96,6 +96,22 @@ describe('AlertsSetupPage (US-23)', () => {
     expect(puts(llamadas)[0].cuerpo.zona).toEqual({ lat: 4.71234, lon: -74.05678 });
   });
 
+  it('con GPS impreciso pide confirmar la zona en el mapa', async () => {
+    usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 120 });
+    usarPushFalso();
+    const llamadas = abrir('/alertas/activar');
+    const usuario = userEvent.setup();
+
+    await usuario.click(await screen.findByRole('button', { name: 'Activar ubicación' }));
+    expect(screen.getByText('Tu ubicación no es precisa (120 m)')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Usar este punto' }));
+    await usuario.click(screen.getByRole('button', { name: 'Activar alertas' }));
+    await screen.findByText('Alertas activadas');
+    await usuario.click(screen.getByRole('button', { name: 'Guardar mis alertas' }));
+
+    expect(puts(llamadas)[0].cuerpo.zona).toEqual({ lat: 4.71234, lon: -74.05678 });
+  });
+
   it('si niega las notificaciones no llama a PUT, explica cómo activarlas y deja seguir usando la app', async () => {
     usarGpsFalso();
     usarPushFalso({ permiso: 'denied' });
@@ -172,6 +188,18 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
 
     expect(await screen.findByText('Movimos tu zona a donde estás ahora.')).toBeInTheDocument();
     expect(puts(llamadas)[0].cuerpo).toEqual({ radio_m: 500, zona: { lat: 4.7, lon: -74.04 } });
+  });
+
+  it('"Usar mi ubicación actual" con GPS impreciso pide confirmar en el mapa antes de guardar', async () => {
+    usarGpsFalso({ lat: 4.7, lon: -74.04, precision: 300 });
+    const llamadas = abrir('/mis-alertas');
+    const usuario = userEvent.setup();
+
+    await usuario.click(await screen.findByRole('button', { name: 'Usar mi ubicación actual' }));
+    expect(puts(llamadas)).toHaveLength(0);
+    await usuario.click(screen.getByRole('button', { name: 'Usar este punto' }));
+
+    expect(puts(llamadas)[0].cuerpo).toEqual({ radio_m: 500, zona: { lat: 4.71234, lon: -74.05678 } });
   });
 
   it('borrar la zona pregunta "¿Borrar tu zona?", llama a DELETE y muestra la zona borrada', async () => {
