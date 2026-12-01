@@ -18,3 +18,16 @@
 .confirmacion p {
   margin: 0;
 }
+
+.respuesta {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.respuestaTitulo {
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.nota {
+  color: var(--texto-secundario);
+}
