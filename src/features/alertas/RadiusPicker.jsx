@@ -7,10 +7,10 @@ export const RADIOS = [
 ];
 
 /** Radio de alerta: 300 m, 500 m (por defecto) o 1 km (US-23). */
-export function RadiusPicker({ value = 500, onChange, disabled }) {
+export function RadiusPicker({ value = 500, onChange, disabled, legend = 'Radio para recibir alertas' }) {
   return (
     <fieldset className={styles.grupo} disabled={disabled}>
-      <legend className={styles.titulo}>¿Qué tan lejos quieres enterarte?</legend>
+      <legend className={styles.titulo}>{legend}</legend>
       <div className={styles.opciones}>
         {RADIOS.map(({ valor, texto }) => (
           <label key={valor} className={styles.opcion}>
