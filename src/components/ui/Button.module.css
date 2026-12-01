@@ -4,21 +4,58 @@
   justify-content: center;
   gap: var(--espacio-8);
   min-height: var(--tamano-area-tactil);
+  min-width: var(--tamano-area-tactil);
   padding: var(--espacio-12) var(--espacio-24);
-  border: 0;
+  border: 2px solid transparent;
   border-radius: var(--radio-control);
   font: var(--tipo-boton);
-  color: var(--texto-invertido);
-  background: var(--accion-primaria);
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.boton:active {
+.bloque {
+  display: flex;
+  width: 100%;
+}
+
+.primario {
+  color: var(--texto-invertido);
+  background: var(--accion-primaria);
+}
+
+.primario:active {
   background: var(--accion-primaria-presionada);
+}
+
+.secundario {
+  color: var(--texto-accion);
+  background: var(--fondo-base);
+  border-color: var(--borde-accion);
+}
+
+.secundario:active {
+  background: var(--fondo-seleccion);
+}
+
+.peligro {
+  color: var(--texto-invertido);
+  background: var(--peligro-fuerte);
+}
+
+.peligro:active {
+  background: var(--peligro-presionado);
+}
+
+.texto {
+  color: var(--texto-accion);
+  background: transparent;
+  padding-inline: var(--espacio-12);
 }
 
 .boton:disabled {
   color: var(--texto-deshabilitado);
   background: var(--fondo-superficie);
+  border-color: transparent;
   cursor: default;
 }

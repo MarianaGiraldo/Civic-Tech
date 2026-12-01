@@ -1,0 +1,36 @@
+.contenido {
+  display: grid;
+  gap: var(--espacio-16);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-16);
+}
+
+.contenido p {
+  margin: 0;
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.seccion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.subtitulo {
+  margin: 0;
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.acciones {
+  display: grid;
+  gap: var(--espacio-12);
+  padding-top: var(--espacio-8);
+}
+
+.error {
+  color: var(--peligro-fuerte);
+}
