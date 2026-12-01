@@ -43,3 +43,13 @@
 .error {
   color: var(--peligro-fuerte);
 }
+
+.encabezado {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.pasoNumero {
+  text-align: center;
+  color: var(--texto-secundario);
+}

@@ -14,6 +14,12 @@ import layout from './Layout.module.css';
 /** Radio de la búsqueda en el inicio. */
 export const RADIO_INICIO_M = 1000;
 
+/** "3 eventos cerca de ti" (Figma 05); mientras carga, "Cerca de ti". */
+function tituloLista(cantidad) {
+  if (cantidad == null) return 'Cerca de ti';
+  return cantidad === 1 ? '1 evento cerca de ti' : `${cantidad} eventos cerca de ti`;
+}
+
 export function HomePage() {
   const gps = useGeolocation();
   const sinGps = gps.estado === 'negado' || gps.estado === 'no-disponible';
@@ -36,7 +42,13 @@ export function HomePage() {
           {centro && <EventMap center={centro} eventos={eventos} radio={RADIO_INICIO_M} onOpen={abrir} />}
         </div>
         <main className={layout.panel}>
-          <h2 className={layout.titulo}>Cerca de ti</h2>
+          <h2 className={layout.titulo}>{tituloLista(!centro || cargando ? null : eventos.length)}</h2>
+          {centro && !cargando && eventos.length > 1 && (
+            <>
+              <p className={`${layout.ayuda} ${layout.soloCelular}`}>Desliza para ver los demás</p>
+              <p className={`${layout.ayuda} ${layout.soloEscritorio}`}>Del más cercano al más lejano.</p>
+            </>
+          )}
           {sinGps && (
             <Notice variant="info" icon="ubicacion">
               <p>No tenemos tu ubicación: te mostramos el centro de Bogotá. Activa la ubicación para ver lo que pasa cerca.</p>

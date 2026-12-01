@@ -22,6 +22,7 @@ const TRAZOS = {
   'sin-conexion': 'M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18',
   basura: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
   compartir: 'M12 3v12m0-12-4 4m4-4 4 4M5 13v6h14v-6',
+  candado: 'M6 11h12v10H6V11Zm2 0V8a4 4 0 1 1 8 0v3',
 };
 
 export function Icon({ name, label, size = 24, className }) {

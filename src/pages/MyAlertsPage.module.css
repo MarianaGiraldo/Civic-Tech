@@ -27,3 +27,20 @@
 .peligro {
   color: var(--peligro-fuerte);
 }
+
+.encabezado {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.borrar {
+  display: grid;
+  gap: var(--espacio-12);
+  padding-top: var(--espacio-16);
+  border-top: 1px solid var(--borde-sutil);
+}
+
+.subtitulo {
+  margin: 0;
+  font: var(--tipo-titulo-3);
+}

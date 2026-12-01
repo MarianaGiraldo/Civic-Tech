@@ -44,8 +44,10 @@ describe('HomePage (US-17)', () => {
       expect.stringContaining('Accidente de tránsito'),
       expect.stringContaining('Infraestructura'),
     ]);
-    expect(tarjetas[0]).toHaveTextContent('a 40 m · hace 5 min · 3 vecinos lo vieron');
-    expect(tarjetas[1]).toHaveTextContent('a 620 m');
+    expect(within(tarjetas[0]).getByText('A 40 m · hace 5 min')).toBeInTheDocument();
+    expect(within(tarjetas[0]).getByText('3 vecinos lo confirmaron')).toBeInTheDocument();
+    expect(tarjetas[1]).toHaveTextContent('A 620 m');
+    expect(screen.getByRole('heading', { name: '2 eventos cerca de ti' })).toBeInTheDocument();
   });
 
   it('la gravedad se muestra con ícono y texto', async () => {
@@ -101,7 +103,24 @@ describe('EventDetailPage (US-17)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Accidente de tránsito' })).toBeInTheDocument();
     expect(screen.getByText('Gravedad alta').querySelector('svg')).not.toBeNull();
-    expect(screen.getByText('3 vecinos lo vieron')).toBeInTheDocument();
+    expect(screen.getByText('3 vecinos lo confirmaron')).toBeInTheDocument();
+  });
+
+  it('con gravedad Alta muestra el aviso del 123 (pantalla 10)', async () => {
+    abrir('/eventos/e1');
+
+    expect(await screen.findByRole('heading', { name: 'Para que vengan los bomberos o la policía, llama tú al 123' })).toBeInTheDocument();
+    expect(screen.getByText('Esta app solo avisa a tus vecinos.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Llamar directamente al 123' })).toHaveAttribute('href', 'tel:123');
+  });
+
+  it('sin gravedad Alta ni categoría del 123 pide confirmar sin ponerse en riesgo (pantallas 17 y 18)', async () => {
+    abrir('/eventos/e2', { 'GET /eventos/:id': () => detalle({ ...EVENTOS[1] }) });
+
+    expect(
+      await screen.findByText('Información compartida por tus vecinos. Confirma solo si puedes verlo sin ponerte en riesgo.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Llamar directamente al 123' })).not.toBeInTheDocument();
   });
 
   it('un evento VENCIDO carga y dice que ya no está activo', async () => {

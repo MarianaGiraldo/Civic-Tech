@@ -82,7 +82,7 @@ export function EventDetailPage({ id }) {
           )}
           {estado.tipo !== 'cargando' && (
             <Button variant="texto" onClick={() => navegar('/')}>
-              Ver todos los eventos cerca
+              Eventos cercanos
             </Button>
           )}
         </main>

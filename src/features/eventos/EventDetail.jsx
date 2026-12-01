@@ -1,6 +1,8 @@
+import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { Notice } from '../../components/ui/Notice.jsx';
-import { textoHace, textoVecinos } from './formato.js';
+import { debeMostrarAviso123 } from '../reportes/EmergencyCallNotice.jsx';
+import { textoDondeYCuando, textoVecinos } from './formato.js';
 import { SeverityBadge } from './SeverityBadge.jsx';
 import styles from './EventDetail.module.css';
 
@@ -28,16 +30,22 @@ export function EventDetail({ evento, children }) {
           </p>
         </Notice>
       )}
-      <dl className={styles.datos}>
-        <div>
-          <dt>Reportado</dt>
-          <dd>{textoHace(evento.creado_en)}</dd>
-        </div>
-        <div>
-          <dt>Vecinos</dt>
-          <dd>{textoVecinos(evento.contador)}</dd>
-        </div>
-      </dl>
+      <p className={styles.dato}>{textoDondeYCuando(evento.distancia_m, evento.creado_en)}</p>
+      <p className={styles.dato}>{textoVecinos(evento.contador)}</p>
+      {activo &&
+        (debeMostrarAviso123(evento.categoria, evento.gravedad) ? (
+          // Pantalla 10: mismo título y botón validados que en el reporte, con la primera frase sola.
+          <Notice variant="peligro" icon="telefono" title="Para que vengan los bomberos o la policía, llama tú al 123">
+            <p>Esta app solo avisa a tus vecinos.</p>
+            <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
+              Llamar directamente al 123
+            </Button>
+          </Notice>
+        ) : (
+          <Notice variant="info">
+            <p>Información compartida por tus vecinos. Confirma solo si puedes verlo sin ponerte en riesgo.</p>
+          </Notice>
+        ))}
       {children}
     </article>
   );

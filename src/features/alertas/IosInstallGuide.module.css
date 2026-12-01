@@ -1,0 +1,15 @@
+.pasos {
+  display: grid;
+  gap: var(--espacio-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos li {
+  display: grid;
+}
+
+.paso {
+  font: var(--tipo-cuerpo-fuerte);
+}

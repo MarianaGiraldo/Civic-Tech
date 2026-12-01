@@ -1,5 +1,5 @@
 // AlertsSetupPage (seam 3 del #1) y MyAlertsPage. US-23.
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/App.jsx';
@@ -43,9 +43,12 @@ describe('AlertsSetupPage (US-23)', () => {
     usarPushFalso();
     abrir('/alertas/activar');
 
-    expect(await screen.findByText('Toca cada botón y elige “Permitir” en tu celular')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Paso 1 de 2/ })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Paso 2 de 2/ })).toBeInTheDocument();
+    expect(await screen.findByText('Toca cada botón y elige “Permitir” en tu celular. Puedes cambiarlo después.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lo que pasa cerca, a tiempo.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ubicación' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Notificaciones' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Radio para recibir alertas' })).toBeInTheDocument();
+    expect(screen.getByText('Paso 2 de 2')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: '500 m' })).toBeChecked();
     expect(screen.getAllByRole('radio').map((r) => r.value)).toEqual(['300', '500', '1000']);
   });
@@ -55,7 +58,7 @@ describe('AlertsSetupPage (US-23)', () => {
     const { requestPermission } = usarPushFalso();
     abrir('/alertas/activar');
 
-    await screen.findByRole('button', { name: 'Activar ubicación' });
+    await screen.findByRole('button', { name: 'Permitir ubicación' });
 
     expect(gps).not.toHaveBeenCalled();
     expect(requestPermission).not.toHaveBeenCalled();
@@ -67,18 +70,18 @@ describe('AlertsSetupPage (US-23)', () => {
     const llamadas = abrir('/alertas/activar');
     const usuario = userEvent.setup();
 
-    await usuario.click(await screen.findByRole('button', { name: 'Activar ubicación' }));
-    await usuario.click(screen.getByRole('button', { name: 'Activar alertas' }));
+    await usuario.click(await screen.findByRole('button', { name: 'Permitir ubicación' }));
+    await usuario.click(screen.getByRole('button', { name: 'Permitir notificaciones' }));
     await screen.findByText('Alertas activadas');
     await usuario.click(screen.getByRole('radio', { name: '1 km' }));
-    await usuario.click(screen.getByRole('button', { name: 'Guardar mis alertas' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ir al mapa' }));
 
     expect(puts(llamadas)[0].cuerpo).toEqual({
       radio_m: 1000,
       zona: { lat: 4.638149, lon: -74.084487 },
       push: SUSCRIPCION_PUSH,
     });
-    expect(await screen.findByText('Listo, tus alertas están activas')).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
   });
 
   it('con el GPS negado deja marcar la zona en el mapa', async () => {
@@ -87,11 +90,11 @@ describe('AlertsSetupPage (US-23)', () => {
     const llamadas = abrir('/alertas/activar');
     const usuario = userEvent.setup();
 
-    await usuario.click(await screen.findByRole('button', { name: 'Activar ubicación' }));
+    await usuario.click(await screen.findByRole('button', { name: 'Permitir ubicación' }));
     await usuario.click(screen.getByRole('button', { name: 'Usar este punto' }));
-    await usuario.click(screen.getByRole('button', { name: 'Activar alertas' }));
+    await usuario.click(screen.getByRole('button', { name: 'Permitir notificaciones' }));
     await screen.findByText('Alertas activadas');
-    await usuario.click(screen.getByRole('button', { name: 'Guardar mis alertas' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ir al mapa' }));
 
     expect(puts(llamadas)[0].cuerpo.zona).toEqual({ lat: 4.71234, lon: -74.05678 });
   });
@@ -102,12 +105,12 @@ describe('AlertsSetupPage (US-23)', () => {
     const llamadas = abrir('/alertas/activar');
     const usuario = userEvent.setup();
 
-    await usuario.click(await screen.findByRole('button', { name: 'Activar ubicación' }));
-    expect(screen.getByText('Tu ubicación no es precisa (120 m)')).toBeInTheDocument();
+    await usuario.click(await screen.findByRole('button', { name: 'Permitir ubicación' }));
+    expect(screen.getByText('Ubicación aproximada · precisión 120 m')).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Usar este punto' }));
-    await usuario.click(screen.getByRole('button', { name: 'Activar alertas' }));
+    await usuario.click(screen.getByRole('button', { name: 'Permitir notificaciones' }));
     await screen.findByText('Alertas activadas');
-    await usuario.click(screen.getByRole('button', { name: 'Guardar mis alertas' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ir al mapa' }));
 
     expect(puts(llamadas)[0].cuerpo.zona).toEqual({ lat: 4.71234, lon: -74.05678 });
   });
@@ -118,15 +121,15 @@ describe('AlertsSetupPage (US-23)', () => {
     const llamadas = abrir('/alertas/activar');
     const usuario = userEvent.setup();
 
-    await usuario.click(await screen.findByRole('button', { name: 'Activar ubicación' }));
-    await usuario.click(screen.getByRole('button', { name: 'Activar alertas' }));
+    await usuario.click(await screen.findByRole('button', { name: 'Permitir ubicación' }));
+    await usuario.click(screen.getByRole('button', { name: 'Permitir notificaciones' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Las notificaciones están bloqueadas');
-    expect(screen.getByText('Puedes seguir reportando y viendo el mapa.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar mis alertas' })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Las alertas están bloqueadas');
+    expect(screen.getByRole('alert')).toHaveTextContent('Abre Ajustes del celular → Notificaciones → Civic Tech y permite las alertas.');
+    expect(screen.getByRole('button', { name: 'Volver a intentar' })).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'Ir al mapa' }));
     expect(puts(llamadas)).toHaveLength(0);
-
-    await usuario.click(screen.getByRole('button', { name: 'Ahora no' }));
     expect(window.location.pathname).toBe('/');
   });
 
@@ -137,9 +140,9 @@ describe('AlertsSetupPage (US-23)', () => {
     abrir('/alertas/activar');
 
     const guia = await screen.findByRole('heading', { name: '¿Usas iPhone? Sigue estos 3 pasos' });
-    const instrucciones = screen.getByText('Toca cada botón y elige “Permitir” en tu celular');
+    const instrucciones = screen.getByText('Toca cada botón y elige “Permitir” en tu celular. Puedes cambiarlo después.');
     expect(guia.compareDocumentPosition(instrucciones) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Activar alertas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Permitir notificaciones' })).not.toBeInTheDocument();
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
@@ -149,7 +152,7 @@ describe('AlertsSetupPage (US-23)', () => {
     usarPushFalso();
     abrir('/alertas/activar');
 
-    expect(await screen.findByRole('button', { name: 'Activar alertas' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Permitir notificaciones' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '¿Usas iPhone? Sigue estos 3 pasos' })).not.toBeInTheDocument();
   });
 
@@ -158,7 +161,7 @@ describe('AlertsSetupPage (US-23)', () => {
     usarPushFalso();
     abrir('/alertas/activar');
 
-    await screen.findByRole('button', { name: 'Activar alertas' });
+    await screen.findByRole('button', { name: 'Permitir notificaciones' });
     expect(screen.queryByRole('heading', { name: '¿Usas iPhone? Sigue estos 3 pasos' })).not.toBeInTheDocument();
   });
 });
@@ -167,8 +170,13 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
   it('muestra la suscripción activa con su radio', async () => {
     abrir('/mis-alertas');
 
-    expect(await screen.findByRole('heading', { name: 'Tus alertas están activas' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tus alertas' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Te avisamos de lo que pasa cerca de tu zona. La guardamos aproximada, a unos 100 m, y nadie más la ve.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Cambiar el radio' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: '500 m' })).toBeChecked();
+    expect(screen.getByRole('heading', { name: '¿Ya no quieres alertas?' })).toBeInTheDocument();
   });
 
   it('cambiar el radio manda solo el radio, sin zona', async () => {
@@ -214,6 +222,9 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
 
     expect(llamadas.filter((l) => l.metodo === 'DELETE')).toHaveLength(1);
     expect(await screen.findByRole('heading', { name: 'Borramos tu zona' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Zona borrada' })).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Activar alertas otra vez' }));
+    expect(window.location.pathname).toBe('/alertas/activar');
   });
 
   it('cancelar no borra nada', async () => {
@@ -224,7 +235,7 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     expect(llamadas.some((l) => l.metodo === 'DELETE')).toBe(false);
-    expect(screen.getByRole('heading', { name: 'Tus alertas están activas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tus alertas' })).toBeInTheDocument();
   });
 
   it('sin suscripción ofrece activar las alertas', async () => {
