@@ -31,7 +31,8 @@ export async function avisarVecinos(eventoId, dispositivoQueReporto) {
      and extensions.st_dwithin(s.zona, e.ubicacion, s.radio_m + 0.001)
     where e.id = ${eventoId}`;
 
-  const resultados = await Promise.all(
+  // allSettled: si falla el registro de un destinatario, los demás igual cuentan.
+  const resultados = await Promise.allSettled(
     destinatarios.map(async (destinatario) => {
       const payload = {
         titulo: 'Civic Tech',
@@ -54,5 +55,5 @@ export async function avisarVecinos(eventoId, dispositivoQueReporto) {
       return resultado.ok;
     }),
   );
-  return resultados.filter(Boolean).length;
+  return resultados.filter((r) => r.status === 'fulfilled' && r.value).length;
 }
