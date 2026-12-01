@@ -1,0 +1,24 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-8);
+  min-height: var(--tamano-area-tactil);
+  padding: var(--espacio-12) var(--espacio-24);
+  border: 0;
+  border-radius: var(--radio-control);
+  font: var(--tipo-boton);
+  color: var(--texto-invertido);
+  background: var(--accion-primaria);
+  cursor: pointer;
+}
+
+.boton:active {
+  background: var(--accion-primaria-presionada);
+}
+
+.boton:disabled {
+  color: var(--texto-deshabilitado);
+  background: var(--fondo-superficie);
+  cursor: default;
+}

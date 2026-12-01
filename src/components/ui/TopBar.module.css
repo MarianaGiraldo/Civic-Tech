@@ -1,0 +1,15 @@
+.barra {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  min-height: 56px;
+  padding: var(--espacio-4) var(--espacio-16);
+  background: var(--fondo-base);
+  border-bottom: 1px solid var(--borde-sutil);
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-3);
+  color: var(--texto-principal);
+}
