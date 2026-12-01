@@ -145,8 +145,10 @@ Archivo: [Civic Tech - Prototipo Hito 2](https://www.figma.com/design/Ag1SAeBGAa
 
 - Desarrollo: `npm run dev`. Levanta la PWA y la API en el mismo puerto (el plugin `scripts/api-local.js` monta `api/v1/*`) con las variables de `.env`. Con `npm run dev -- --mode test` usa la base local de `.env.test`.
 - Pruebas: `npm test`. Necesita Docker: levanta Postgres con PostGIS (`postgis/postgis:17-3.5`) en el puerto 54329, aplica las migraciones desde cero y lo apaga al terminar.
+- Pruebas sin Docker: `PRUEBAS_SIN_DOCKER=1 npm test`. No levanta el contenedor: usa el Postgres con PostGIS que ya responda en la `DATABASE_URL` de `.env.test` (puerto 54329, usuario y clave `postgres`). Igual borra y crea la base de pruebas y aplica las migraciones.
 - Migraciones: `npx supabase db push --db-url "<URL del pooler en modo sesión, puerto 5432>"`. El pooler en modo transacción (6543) no sirve para migrar, y la conexión directa solo funciona con IPv6.
 - Build: `npm run build`.
+- Rutas de la API: siguen las reglas de archivos de Vercel, también en local. `/api/v1/alertas/suscripcion` es `api/v1/alertas/suscripcion.js` y `/api/v1/eventos/{id}/confirmacion` es `api/v1/eventos/[id]/confirmacion.js`. El manejador lee el `id` de la URL del Request con `parametroDeRuta` de `api/_lib/http.js`.
 - Las funciones de `api/v1/` exportan `GET`, `POST`, `PUT` o `DELETE` con `Request` y `Response` estándar. Lo compartido va en `api/_lib/` (Vercel no publica las carpetas que empiezan con `_`).
 
 ## Agent skills

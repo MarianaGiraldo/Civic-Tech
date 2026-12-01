@@ -1,24 +1,67 @@
 // Ejecuta las funciones de api/ fuera de Vercel: en `npm run dev` (plugin de Vite) y en las pruebas.
 // Cada función exporta GET/POST/PUT/DELETE con Request y Response estándar, igual que en Vercel.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { loadEnv } from 'vite';
 import { json } from '../api/_lib/http.js';
 
-const RUTA = /^\/api\/v1\/([a-z-]+)\/?$/;
+const PREFIJO = '/api/v1';
 
 /**
- * Middleware de Node (req, res, next) que despacha /api/v1/<recurso> a api/v1/<recurso>.js.
- * `importar(ruta)` carga el módulo; la ruta empieza con "/" relativa a `raiz`.
+ * Busca el archivo de api/v1 que atiende `pathname`, con las reglas de archivos de Vercel:
+ * `a/b` → `api/v1/a/b.js` o `api/v1/a/b/index.js`; un segmento `[id]` (carpeta o archivo)
+ * acepta cualquier valor; lo estático gana sobre lo dinámico. Devuelve la ruta del módulo
+ * relativa a `raiz` (empieza con "/") o null si ningún archivo coincide.
+ */
+export function resolverRuta(raiz, pathname) {
+  if (pathname !== PREFIJO && !pathname.startsWith(`${PREFIJO}/`)) return null;
+  const segmentos = pathname.slice(PREFIJO.length).split('/').filter(Boolean);
+  // Vercel no publica lo que empieza con "_" o "."; tampoco se aceptan segmentos con "..".
+  if (segmentos.length === 0 || segmentos.some((s) => /^[_.]/.test(s) || s.includes('..'))) return null;
+  return buscar(raiz, PREFIJO, segmentos);
+}
+
+function buscar(raiz, carpeta, [segmento, ...resto]) {
+  const final = resto.length === 0;
+  for (const nombre of candidatos(raiz + carpeta, segmento)) {
+    const ruta = `${carpeta}/${nombre}`;
+    if (final) {
+      if (esArchivo(`${raiz}${ruta}.js`)) return `${ruta}.js`;
+      if (esArchivo(`${raiz}${ruta}/index.js`)) return `${ruta}/index.js`;
+    } else if (esCarpeta(raiz + ruta)) {
+      const encontrada = buscar(raiz, ruta, resto);
+      if (encontrada) return encontrada;
+    }
+  }
+  return null;
+}
+
+/** El nombre literal primero y después los segmentos dinámicos `[x]` de la carpeta. */
+function candidatos(carpeta, segmento) {
+  if (!esCarpeta(carpeta)) return [];
+  const dinamicos = new Set(
+    readdirSync(carpeta)
+      .map((nombre) => nombre.replace(/\.js$/, ''))
+      .filter((nombre) => /^\[[a-z_][a-z0-9_]*\]$/i.test(nombre)),
+  );
+  return [segmento, ...[...dinamicos].sort()];
+}
+
+const esArchivo = (ruta) => existsSync(ruta) && statSync(ruta).isFile();
+const esCarpeta = (ruta) => existsSync(ruta) && statSync(ruta).isDirectory();
+
+/**
+ * Middleware de Node (req, res, next) que despacha /api/v1/... al archivo de api/v1 que
+ * corresponde según `resolverRuta`. Los parámetros como `[id]` los lee cada manejador de la
+ * URL del Request, igual que en Vercel. `importar(ruta)` carga el módulo.
  */
 export function crearMiddleware(raiz, importar) {
   return async (req, res, next) => {
     const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
-    const coincidencia = RUTA.exec(url.pathname);
     const noExiste = () => responder(res, json(404, { error: 'No existe' }));
-    if (!coincidencia) return next ? next() : noExiste();
+    if (!url.pathname.startsWith(`${PREFIJO}/`)) return next ? next() : noExiste();
 
-    const ruta = `/api/v1/${coincidencia[1]}.js`;
-    if (!existsSync(raiz + ruta)) return noExiste();
+    const ruta = resolverRuta(raiz, url.pathname.replace(/\/$/, ''));
+    if (!ruta) return noExiste();
 
     try {
       const manejador = (await importar(ruta))[req.method];

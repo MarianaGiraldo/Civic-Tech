@@ -1,5 +1,7 @@
 // Levanta Postgres con PostGIS en Docker, crea una base vacía y le aplica las migraciones
 // de supabase/migrations en orden, como lo hace `npx supabase db push`.
+// Con PRUEBAS_SIN_DOCKER=1 no toca Docker: usa el Postgres con PostGIS que ya responde
+// en la DATABASE_URL de .env.test (por ejemplo, uno instalado en la máquina).
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { setTimeout as esperar } from 'node:timers/promises';
@@ -15,7 +17,8 @@ export default async function () {
   const url = new URL(DATABASE_URL);
   const nombreBase = url.pathname.slice(1);
 
-  levantarContenedor(url.port);
+  const sinDocker = process.env.PRUEBAS_SIN_DOCKER === '1';
+  if (!sinDocker) levantarContenedor(url.port);
   const admin = await conectarCuandoEsteLista(DATABASE_URL.replace(url.pathname, '/postgres'));
   await admin.unsafe(`drop database if exists ${nombreBase} with (force)`);
   await admin.unsafe(`create database ${nombreBase} template template0`);
@@ -29,7 +32,7 @@ export default async function () {
   }
   await sql.end();
 
-  return () => execFileSync('docker', ['stop', CONTENEDOR]);
+  if (!sinDocker) return () => execFileSync('docker', ['stop', CONTENEDOR]);
 }
 
 function levantarContenedor(puerto) {
@@ -54,5 +57,5 @@ async function conectarCuandoEsteLista(url) {
       await esperar(500);
     }
   }
-  throw new Error(`Postgres de pruebas no respondió (contenedor ${CONTENEDOR})`);
+  throw new Error(`Postgres de pruebas no respondió en ${new URL(url).host}`);
 }
