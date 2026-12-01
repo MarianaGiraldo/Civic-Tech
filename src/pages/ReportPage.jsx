@@ -51,11 +51,13 @@ export function ReportPage() {
   }
 
   async function enviar(evento) {
-    evento.preventDefault();
-    if (!enLinea || envio.estado === 'enviando') return;
+    evento?.preventDefault();
+    if (envio.estado === 'enviando') return;
     const completo = formulario.validar();
     setFaltaUbicacion(!ubicacion);
     if (!completo || !ubicacion) return;
+    // Pantalla 15: sin conexión no se intenta. No hay cola (US-14 está fuera del MVP).
+    if (!enLinea) return setEnvio({ estado: 'sin-conexion' });
     setEnvio({ estado: 'enviando' });
     try {
       const resultado = await enviarReporte({
@@ -65,6 +67,8 @@ export function ReportPage() {
       });
       setEnvio({ estado: 'enviado', resultado });
     } catch (error) {
+      // Un fallo de red no trae código HTTP: es la misma pantalla 15.
+      if (error.status === undefined) return setEnvio({ estado: 'sin-conexion' });
       setEnvio({
         estado: 'error',
         mensaje: ERRORES_DEL_SERVIDOR[error.status] ?? 'No pudimos enviar el reporte. Inténtalo de nuevo.',
@@ -74,18 +78,30 @@ export function ReportPage() {
 
   const volver = () => navegar('/');
 
-  if (!enLinea && envio.estado !== 'enviado') {
-    // Pantalla 15. No hay cola sin conexión (US-14 está fuera del MVP): no se guarda nada para después.
+  if (envio.estado === 'sin-conexion') {
+    // Pantalla 15. La selección sigue en memoria mientras la persona no salga de la página.
     return (
       <>
-        <TopBar title="Reportar" onBack={volver} />
+        <TopBar title="Sin conexión" onBack={() => setEnvio({ estado: 'editando' })} />
         <main className={styles.contenido}>
-          <Notice variant="advertencia" icon="sin-conexion" title="Sin conexión" role="alert">
-            <p>Necesitas internet para enviar el reporte. Vuelve a intentarlo cuando tengas señal.</p>
-            <p>Si es una emergencia, llama tú al 123.</p>
+          <span className={styles.iconoGrande}>
+            <Icon name="sin-conexion" size={32} />
+          </span>
+          <h2 className={styles.titulo} role="alert">
+            Tu reporte no se ha enviado
+          </h2>
+          <p>Revisa tus datos o el wifi. Conservamos tu selección mientras sigues aquí; no hemos avisado a nadie.</p>
+          <Notice variant="peligro" icon="telefono">
+            <p>Si hay una emergencia, llama al 123.</p>
           </Notice>
+          <Button block onClick={() => enviar()}>
+            Reintentar envío
+          </Button>
+          <Button block variant="secundario" onClick={() => setEnvio({ estado: 'editando' })}>
+            Volver al reporte
+          </Button>
           <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
-            Llamar directamente al 123
+            Llamar al 123
           </Button>
         </main>
       </>
@@ -95,13 +111,9 @@ export function ReportPage() {
   if (envio.estado === 'enviado') {
     return (
       <>
-        <TopBar title="Reporte enviado" />
+        <TopBar title="Reporte recibido" />
         <main className={styles.contenido}>
-          <ReportConfirmation
-            resultado={envio.resultado}
-            onVerEvento={(id) => navegar(`/eventos/${id}`)}
-            onInicio={volver}
-          />
+          <ReportConfirmation resultado={envio.resultado} onVolver={volver} />
         </main>
       </>
     );

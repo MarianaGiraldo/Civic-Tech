@@ -21,3 +21,8 @@
   margin: 0;
   font: var(--tipo-titulo-2);
 }
+
+.dato {
+  margin: 0;
+  font: var(--tipo-cuerpo-fuerte);
+}
