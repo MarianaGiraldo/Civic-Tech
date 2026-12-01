@@ -1,0 +1,15 @@
+.estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  margin: 0;
+  padding: var(--espacio-12);
+  border-radius: var(--radio-control);
+  background: var(--fondo-superficie);
+  color: var(--texto-secundario);
+}
+
+.ok {
+  color: var(--exito-fuerte);
+  background: var(--exito-suave);
+}
