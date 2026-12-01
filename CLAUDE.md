@@ -99,7 +99,7 @@ src/
   features/reportes/     # CategoryPicker, SeverityPicker, LocationStatus, EmergencyCallNotice, ReportConfirmation, useReportForm
   features/eventos/      # SeverityBadge, EventCard, EventList, EventDetail, EventMap, useNearbyEvents
   features/alertas/      # RadiusPicker, usePushSubscription
-  pages/                 # ConsentPage, AlertsSetupPage, HomePage, ReportPage, EventDetailPage
+  pages/                 # ConsentPage, AlertsSetupPage, MyAlertsPage, HomePage, ReportPage, EventDetailPage
   api/                   # una función por endpoint
   hooks/                 # useGeolocation, useOnlineStatus, useMediaQuery
 ```
@@ -108,7 +108,8 @@ src/
 - Las variantes de Figma son props (`variant`, `selected`, `severity`), no componentes distintos.
 - Los componentes usan solo variables semánticas de `tokens.css`, nunca colores fijos.
 - Accesibilidad (RNF-10): ningún texto menor a 16 px, áreas táctiles de al menos 48 px, foco visible, contraste AA, la gravedad siempre con ícono y texto, y `aria-label` en los botones que son solo ícono. El diseño no se rompe con el texto del celular al 150 %.
-- Mobile first. Desde 1024 px de ancho la lista y el detalle pasan a un panel lateral de 400 px.
+- Mobile first. Desde 1024 px de ancho la lista y el detalle pasan a un panel lateral de 400 px. ReportPage no tiene diseño de escritorio en el MVP: desde 1024 px se muestra la misma columna del celular, centrada. Las pantallas D3 y D4 del Figma quedan fuera del MVP.
+- MyAlertsPage (pantallas 21 a 23) muestra la suscripción activa, permite cambiar el radio y borrar la zona. AlertsSetupPage es solo la configuración inicial.
 - En iPhone, el push solo funciona con la PWA agregada a la pantalla de inicio (iOS 16.4 o superior). Al activar alertas en iOS fuera de modo standalone, mostrar la guía "¿Usas iPhone? Sigue estos 3 pasos" debajo del título.
 
 Textos validados con usuarios (versión v2.2 del prototipo). No los cambies sin pedirlo:
