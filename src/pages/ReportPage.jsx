@@ -7,7 +7,7 @@ import { Icon } from '../components/ui/Icon.jsx';
 import { Notice } from '../components/ui/Notice.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
 import { CategoryPicker } from '../features/reportes/CategoryPicker.jsx';
-import { LocationStatus } from '../features/reportes/LocationStatus.jsx';
+import { LocationStatus, PRECISION_MAXIMA_M } from '../features/reportes/LocationStatus.jsx';
 import { ReportConfirmation } from '../features/reportes/ReportConfirmation.jsx';
 import { SeverityPicker } from '../features/reportes/SeverityPicker.jsx';
 import { useReportForm } from '../features/reportes/useReportForm.js';
@@ -27,6 +27,8 @@ export function ReportPage() {
   const gps = useGeolocation();
   const [categorias, setCategorias] = useState(null);
   const [envio, setEnvio] = useState({ estado: 'editando' });
+  const [marcado, setMarcado] = useState(null);
+  const [faltaUbicacion, setFaltaUbicacion] = useState(false);
 
   useEffect(() => {
     obtenerCategorias()
@@ -38,21 +40,27 @@ export function ReportPage() {
     if (envio.estado === 'enviado') document.getElementById('titulo-confirmacion')?.focus();
   }, [envio.estado]);
 
-  const ubicacion = gps.estado === 'listo' ? { lat: gps.posicion.lat, lon: gps.posicion.lon, precision_m: gps.posicion.precision } : null;
+  const ubicacion = calcularUbicacion(gps, marcado);
+
+  function marcar(punto) {
+    // Con GPS impreciso, si la persona no movió el mapa el punto sigue siendo el del GPS.
+    const movido = gps.estado !== 'listo' || distanciaAproximadaM(punto, gps.posicion) > 1;
+    setMarcado({ ...punto, manual: movido });
+    setFaltaUbicacion(false);
+  }
 
   async function enviar(evento) {
     evento.preventDefault();
     if (!enLinea || envio.estado === 'enviando') return;
-    if (!formulario.validar() || !ubicacion) return;
+    const completo = formulario.validar();
+    setFaltaUbicacion(!ubicacion);
+    if (!completo || !ubicacion) return;
     setEnvio({ estado: 'enviando' });
     try {
       const resultado = await enviarReporte({
         categoria_id: formulario.categoriaId,
         gravedad: formulario.gravedad,
-        lat: ubicacion.lat,
-        lon: ubicacion.lon,
-        precision_m: ubicacion.precision_m,
-        punto_manual: false,
+        ...ubicacion,
       });
       setEnvio({ estado: 'enviado', resultado });
     } catch (error) {
@@ -114,7 +122,18 @@ export function ReportPage() {
             />
           )}
           <SeverityPicker value={formulario.gravedad} onChange={formulario.elegirGravedad} error={formulario.errores.gravedad} />
-          <LocationStatus estado={gps.estado} precision={gps.posicion?.precision} />
+          <LocationStatus
+            gps={gps}
+            marcado={marcado}
+            onMarcar={marcar}
+            onCambiar={() => setMarcado(null)}
+            error={faltaUbicacion}
+          />
+          {faltaUbicacion && gps.estado === 'buscando' && (
+            <p role="alert" className={styles.aviso}>
+              Espera un momento: todavía estamos buscando tu ubicación.
+            </p>
+          )}
           {envio.estado === 'error' && (
             <Notice variant="peligro" role="alert">
               <p>{envio.mensaje}</p>
@@ -127,4 +146,30 @@ export function ReportPage() {
       </main>
     </>
   );
+}
+
+/**
+ * Ubicación que se envía, o null si todavía falta. GPS preciso: el punto del GPS. GPS impreciso:
+ * el punto confirmado en el mapa. Sin GPS: el punto marcado a mano (punto_manual = true).
+ */
+function calcularUbicacion(gps, marcado) {
+  if (marcado) {
+    return {
+      lat: marcado.lat,
+      lon: marcado.lon,
+      precision_m: marcado.manual ? null : gps.posicion.precision,
+      punto_manual: marcado.manual,
+    };
+  }
+  if (gps.estado === 'listo' && gps.posicion.precision <= PRECISION_MAXIMA_M) {
+    return { lat: gps.posicion.lat, lon: gps.posicion.lon, precision_m: gps.posicion.precision, punto_manual: false };
+  }
+  return null;
+}
+
+/** Distancia aproximada en metros, suficiente para saber si el mapa se movió. */
+function distanciaAproximadaM(a, b) {
+  const dLat = (a.lat - b.lat) * 111_320;
+  const dLon = (a.lon - b.lon) * 111_320 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dLat, dLon);
 }
