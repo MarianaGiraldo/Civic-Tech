@@ -26,18 +26,7 @@
   font: var(--tipo-titulo-2);
 }
 
-.datos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-24);
+.dato {
   margin: 0;
-}
-
-.datos dt {
   color: var(--texto-secundario);
-}
-
-.datos dd {
-  margin: 0;
-  font: var(--tipo-cuerpo-fuerte);
 }

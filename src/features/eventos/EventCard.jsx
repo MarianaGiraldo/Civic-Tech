@@ -1,5 +1,5 @@
 import { Icon } from '../../components/ui/Icon.jsx';
-import { textoDistancia, textoHace, textoVecinos } from './formato.js';
+import { textoDondeYCuando, textoVecinos } from './formato.js';
 import { SeverityBadge } from './SeverityBadge.jsx';
 import styles from './EventCard.module.css';
 
@@ -20,13 +20,10 @@ export function EventCard({ evento, onOpen, selected = false }) {
         <Icon name={evento.categoria.icono} size={28} />
       </span>
       <span className={styles.cuerpo}>
-        <span className={styles.titulo}>{evento.categoria.nombre}</span>
         <SeverityBadge severity={evento.gravedad} />
-        <span className={styles.detalle}>
-          {[evento.distancia_m != null && textoDistancia(evento.distancia_m), textoHace(evento.creado_en), textoVecinos(evento.contador)]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
+        <span className={styles.titulo}>{evento.categoria.nombre}</span>
+        <span className={styles.detalle}>{textoDondeYCuando(evento.distancia_m, evento.creado_en)}</span>
+        <span className={styles.detalle}>{textoVecinos(evento.contador)}</span>
       </span>
     </a>
   );

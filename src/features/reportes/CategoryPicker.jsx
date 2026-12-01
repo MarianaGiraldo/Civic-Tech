@@ -5,7 +5,7 @@ import styles from './Picker.module.css';
 export function CategoryPicker({ categorias, value, onChange, error }) {
   return (
     <fieldset className={`${styles.grupo} ${error ? styles.invalido : ''}`} aria-describedby={error ? 'error-categoria' : undefined}>
-      <legend className={styles.titulo}>¿Qué pasó?</legend>
+      <legend className={styles.titulo}>1. ¿Qué pasa?</legend>
       <div className={styles.opciones}>
         {categorias.map((categoria) => (
           <label key={categoria.id} className={styles.opcion}>

@@ -34,7 +34,24 @@
   margin: 0;
 }
 
+.ayuda {
+  margin: 0;
+  color: var(--texto-secundario);
+}
+
+.soloEscritorio {
+  display: none;
+}
+
 @media (min-width: 1024px) {
+  .soloCelular {
+    display: none;
+  }
+
+  .soloEscritorio {
+    display: block;
+  }
+
   .cuerpo {
     display: grid;
     grid-template-columns: 400px 1fr;
