@@ -68,9 +68,15 @@ export function MyAlertsPage() {
     }
   }
 
+  const titulos = { confirmando: 'Borrar mi zona', borrada: 'Zona borrada' };
+  const cancelarBorrado = () => setEstado((e) => ({ ...e, tipo: 'activa' }));
+
   return (
     <>
-      <TopBar title="Mis alertas" onBack={() => navegar('/')} />
+      <TopBar
+        title={titulos[estado.tipo] ?? 'Mis alertas'}
+        onBack={estado.tipo === 'confirmando' ? cancelarBorrado : () => navegar('/')}
+      />
       <main className={styles.contenido}>
         {estado.tipo === 'cargando' && <p role="status">Cargando…</p>}
         {estado.tipo === 'error' && (
@@ -90,13 +96,10 @@ export function MyAlertsPage() {
 
         {estado.tipo === 'activa' && (
           <>
-            <Notice variant="exito" icon="campana" title="Tus alertas están activas">
-              <p>
-                Te avisamos de lo que pase a {estado.suscripcion.radio_m === 1000 ? '1 km' : `${estado.suscripcion.radio_m} m`} o
-                menos de tu zona. Guardamos tu zona aproximada y la puedes borrar.
-              </p>
-            </Notice>
+            <h2 className={styles.encabezado}>Tus alertas</h2>
+            <p>Te avisamos de lo que pasa cerca de tu zona. La guardamos aproximada, a unos 100 m, y nadie más la ve.</p>
             <RadiusPicker
+              legend="Cambiar el radio"
               value={estado.suscripcion.radio_m}
               onChange={(radio_m) => cambiar({ radio_m }, 'Guardamos el nuevo radio.')}
             />
@@ -116,9 +119,15 @@ export function MyAlertsPage() {
                 {mensaje.texto}
               </p>
             )}
-            <Button block variant="texto" icon={<Icon name="basura" />} onClick={() => setEstado((e) => ({ ...e, tipo: 'confirmando' }))}>
-              Borrar mi zona
-            </Button>
+            <section className={styles.borrar} aria-labelledby="titulo-ya-no">
+              <h3 id="titulo-ya-no" className={styles.subtitulo}>
+                ¿Ya no quieres alertas?
+              </h3>
+              <p>Si la borras, dejas de recibir alertas. Puedes seguir viendo el mapa y reportando.</p>
+              <Button block variant="secundario" icon={<Icon name="basura" />} onClick={() => setEstado((e) => ({ ...e, tipo: 'confirmando' }))}>
+                Borrar mi zona
+              </Button>
+            </section>
           </>
         )}
 
@@ -127,11 +136,14 @@ export function MyAlertsPage() {
             <h2 id="titulo-borrar" className={styles.titulo}>
               ¿Borrar tu zona?
             </h2>
-            <p id="texto-borrar">Dejarás de recibir alertas. Puedes volver a activarlas cuando quieras.</p>
+            <p id="texto-borrar">
+              Vamos a borrar la zona que guardamos y vas a dejar de recibir alertas. Si cambias de opinión, puedes activarlas otra
+              vez.
+            </p>
             <Button block variant="peligro" onClick={borrar} icon={<Icon name="basura" />}>
               Sí, borrar mi zona
             </Button>
-            <Button block variant="secundario" onClick={() => setEstado((e) => ({ ...e, tipo: 'activa' }))}>
+            <Button block variant="secundario" onClick={cancelarBorrado}>
               Cancelar
             </Button>
           </section>
@@ -140,10 +152,14 @@ export function MyAlertsPage() {
         {estado.tipo === 'borrada' && (
           <>
             <Notice variant="exito" title="Borramos tu zona" role="status">
-              <p>Ya no guardamos tu zona y no te llegarán más alertas.</p>
+              <p>Ya no vas a recibir alertas. Puedes seguir viendo los eventos cercanos en el mapa y reportando.</p>
+              <p>Si cambias de opinión, puedes activar las alertas otra vez.</p>
             </Notice>
             <Button block onClick={() => navegar('/')}>
-              Ir al inicio
+              Volver al mapa
+            </Button>
+            <Button block variant="secundario" onClick={() => navegar('/alertas/activar')}>
+              Activar alertas otra vez
             </Button>
           </>
         )}

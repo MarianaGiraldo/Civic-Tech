@@ -1,5 +1,6 @@
 // Configuración inicial de alertas (US-23): pantallas 03, "Permisos · radio · estado", 04 y 14.
-// Paso 1 de 2: ubicación (o el punto en el mapa si la niega). Paso 2 de 2: notificaciones.
+// Es el paso 2 de 2 (el 1 es el aviso de privacidad). Ubicación (o el punto en el mapa si la
+// niega), notificaciones y radio; "Ir al mapa" guarda si ya están las dos y lleva al inicio.
 import { useState } from 'react';
 import { guardarSuscripcion } from '../api/alertas.js';
 import { Button } from '../components/ui/Button.jsx';
@@ -42,45 +43,32 @@ export function AlertsSetupPage() {
     }
   }
 
-  async function guardar() {
+  const listo = Boolean(zona && suscripcionPush);
+
+  async function irAlMapa() {
+    if (!listo) return navegar('/', { reemplazar: true });
     setGuardado({ estado: 'guardando' });
     try {
       await guardarSuscripcion({ radio_m: radio, zona: { lat: zona.lat, lon: zona.lon }, push: suscripcionPush });
-      setGuardado({ estado: 'guardado' });
+      navegar('/', { reemplazar: true });
     } catch {
       setGuardado({ estado: 'error' });
     }
   }
 
-  const irAlInicio = () => navegar('/', { reemplazar: true });
-
-  if (guardado.estado === 'guardado') {
-    return (
-      <>
-        <TopBar title="Alertas" />
-        <main className={styles.contenido}>
-          <Notice variant="exito" title="Listo, tus alertas están activas" role="status">
-            <p>Te avisaremos cuando un vecino reporte algo a {radio === 1000 ? '1 km' : `${radio} m`} o menos de tu zona.</p>
-          </Notice>
-          <Button block onClick={irAlInicio}>
-            Ir al inicio
-          </Button>
-        </main>
-      </>
-    );
-  }
-
   return (
     <>
-      <TopBar title="Activa tus alertas" />
+      <TopBar title="Activar alertas" />
       <main className={styles.contenido}>
+        <h2 className={styles.encabezado}>Lo que pasa cerca, a tiempo.</h2>
         {enIosSinInstalar && <IosInstallGuide />}
-        <p>Toca cada botón y elige “Permitir” en tu celular</p>
+        <p>Toca cada botón y elige “Permitir” en tu celular. Puedes cambiarlo después.</p>
 
-        <section className={styles.paso} aria-labelledby="paso-1">
-          <h2 id="paso-1" className={styles.titulo}>
-            Paso 1 de 2 · Tu zona
-          </h2>
+        <section className={styles.paso} aria-labelledby="paso-ubicacion">
+          <h3 id="paso-ubicacion" className={styles.titulo}>
+            Ubicación
+          </h3>
+          <p className={styles.nota}>Para ubicar el reporte y ver tu zona.</p>
           {zona ? (
             <p className={styles.hecho} role="status">
               <Icon name="check" /> {zonaMarcada ? 'Zona marcada en el mapa' : 'Ubicación activada'}
@@ -90,7 +78,7 @@ export function AlertsSetupPage() {
               <Notice
                 variant="advertencia"
                 icon="ubicacion"
-                title={impreciso ? `Tu ubicación no es precisa (${Math.round(gps.posicion.precision)} m)` : 'No tenemos tu ubicación'}
+                title={impreciso ? `Ubicación aproximada · precisión ${Math.round(gps.posicion.precision)} m` : 'No pudimos detectar tu ubicación'}
               >
                 <p>Marca en el mapa el punto alrededor del cual quieres recibir alertas.</p>
               </Notice>
@@ -103,27 +91,30 @@ export function AlertsSetupPage() {
             </>
           ) : (
             <Button block variant="secundario" icon={<Icon name="ubicacion" />} onClick={() => setPidiendoUbicacion(true)} disabled={pidiendoUbicacion}>
-              {pidiendoUbicacion ? 'Buscando tu ubicación…' : 'Activar ubicación'}
+              {pidiendoUbicacion ? 'Buscando tu ubicación…' : 'Permitir ubicación'}
             </Button>
           )}
-          <p className={styles.nota}>Guardamos tu zona aproximada (unos 100 m) y nadie más la ve.</p>
         </section>
 
-        <section className={styles.paso} aria-labelledby="paso-2">
-          <h2 id="paso-2" className={styles.titulo}>
-            Paso 2 de 2 · Alertas
-          </h2>
+        <section className={styles.paso} aria-labelledby="paso-notificaciones">
+          <h3 id="paso-notificaciones" className={styles.titulo}>
+            Notificaciones
+          </h3>
+          <p className={styles.nota}>Una sola alerta por cada incidente.</p>
           {suscripcionPush ? (
             <p className={styles.hecho} role="status">
               <Icon name="check" /> Alertas activadas
             </p>
           ) : push.estado === 'negado' ? (
-            <Notice variant="advertencia" title="Las notificaciones están bloqueadas" role="alert">
+            // Pantalla 14, dentro del paso.
+            <Notice variant="advertencia" title="Las alertas están bloqueadas" role="alert">
               <p>
-                Sin notificaciones no podemos avisarte. Para activarlas después, entra a los ajustes de tu navegador, busca
-                este sitio y permite las notificaciones.
+                Abre Ajustes del celular → Notificaciones → Civic Tech y permite las alertas. En iPhone, agrega primero la app a
+                inicio.
               </p>
-              <p>Puedes seguir reportando y viendo el mapa.</p>
+              <Button variant="secundario" onClick={activarNotificaciones}>
+                Volver a intentar
+              </Button>
             </Notice>
           ) : enIosSinInstalar || push.estado === 'no-disponible' ? (
             <p className={styles.nota}>
@@ -139,7 +130,7 @@ export function AlertsSetupPage() {
               onClick={activarNotificaciones}
               disabled={push.estado === 'pidiendo'}
             >
-              Activar alertas
+              Permitir notificaciones
             </Button>
           )}
           {push.estado === 'error' && (
@@ -156,12 +147,10 @@ export function AlertsSetupPage() {
             <p>No pudimos guardar tus alertas. Revisa tu conexión e inténtalo de nuevo.</p>
           </Notice>
         )}
-        <Button block onClick={guardar} disabled={!zona || !suscripcionPush || guardado.estado === 'guardando'}>
-          Guardar mis alertas
+        <Button block onClick={irAlMapa} disabled={guardado.estado === 'guardando'}>
+          Ir al mapa
         </Button>
-        <Button block variant="texto" onClick={irAlInicio}>
-          Ahora no
-        </Button>
+        <p className={styles.pasoNumero}>Paso 2 de 2</p>
       </main>
     </>
   );
