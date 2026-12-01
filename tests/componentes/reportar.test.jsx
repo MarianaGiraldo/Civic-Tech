@@ -214,3 +214,70 @@ describe('US-02: la ubicación sale del GPS', () => {
     expect(await screen.findByText(/Ubicación detectada · precisión 12 m/)).toBeInTheDocument();
   });
 });
+
+describe('US-15: aviso del 123', () => {
+  const TITULO = 'Para que vengan los bomberos o la policía, llama tú al 123';
+  const aviso = () => screen.queryByRole('heading', { name: TITULO });
+
+  async function elegir(usuario, categoria, gravedad) {
+    await screen.findByRole('radio', { name: 'Seguridad' });
+    if (categoria) await usuario.click(screen.getByRole('radio', { name: categoria }));
+    if (gravedad) await usuario.click(screen.getByRole('radio', { name: gravedad }));
+  }
+
+  it.each([
+    ['Emergencia médica', 'Baja'],
+    ['Emergencia médica', 'Media'],
+    ['Incendio', 'Baja'],
+    ['Incendio', 'Alta'],
+    ['Incendio', null],
+    ['Accidente de tránsito', 'Alta'],
+    ['Seguridad', 'Alta'],
+    ['Infraestructura', 'Alta'],
+    [null, 'Alta'],
+  ])('aparece con %s y gravedad %s', async (categoria, gravedad) => {
+    usarGpsFalso();
+    abrirReporte();
+
+    await elegir(userEvent.setup(), categoria, gravedad);
+
+    expect(aviso()).toBeInTheDocument();
+    expect(screen.getByText('Esta app solo avisa a tus vecinos. Después de llamar, vuelve y envía el aviso.')).toBeVisible();
+  });
+
+  it.each([
+    ['Accidente de tránsito', 'Baja'],
+    ['Seguridad', 'Media'],
+    ['Infraestructura', null],
+    [null, 'Media'],
+    [null, null],
+  ])('no aparece con %s y gravedad %s', async (categoria, gravedad) => {
+    usarGpsFalso();
+    abrirReporte();
+
+    await elegir(userEvent.setup(), categoria, gravedad);
+
+    expect(aviso()).not.toBeInTheDocument();
+  });
+
+  it('el botón abre la marcación con tel:123', async () => {
+    usarGpsFalso();
+    abrirReporte();
+
+    await elegir(userEvent.setup(), 'Incendio', null);
+
+    expect(screen.getByRole('link', { name: 'Llamar directamente al 123' })).toHaveAttribute('href', 'tel:123');
+  });
+
+  it('el reporte se envía sin llamar y con los mismos 3 toques', async () => {
+    usarGpsFalso();
+    const llamadas = abrirReporte();
+    const usuario = userEvent.setup();
+
+    await elegir(usuario, 'Incendio', 'Alta');
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    expect(posts(llamadas)).toHaveLength(1);
+    expect(posts(llamadas)[0].cuerpo).toMatchObject({ categoria_id: 5, gravedad: 'ALTA' });
+  });
+});
