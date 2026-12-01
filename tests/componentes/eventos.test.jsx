@@ -150,7 +150,7 @@ describe('EventConfirmation (US-24)', () => {
   it('muestra los dos botones y marca la confirmación actual', async () => {
     abrir('/eventos/e1', { 'GET /eventos/:id': () => detalle({ mi_confirmacion: 'sigue_ahi' }) });
 
-    expect(await screen.findByRole('button', { name: 'Sigue ahí' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('button', { name: 'Ya confirmaste que sigue ahí' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Ya no está' })).toHaveAttribute('aria-pressed', 'false');
   });
 
@@ -162,8 +162,10 @@ describe('EventConfirmation (US-24)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sigue ahí' }));
 
     expect(confirmaciones(llamadas)[0]).toMatchObject({ ruta: '/eventos/e1/confirmacion', cuerpo: { tipo: 'sigue_ahi' } });
-    expect(await screen.findByText('4 vecinos lo vieron')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sigue ahí' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('4 vecinos lo confirmaron')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ya confirmaste que sigue ahí' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Gracias por confirmar')).toBeInTheDocument();
+    expect(screen.getByText('Tu confirmación no genera notificaciones repetidas.')).toBeInTheDocument();
   });
 
   it('después de "Ya no está" muestra el texto validado y el evento sigue en pantalla', async () => {
@@ -173,7 +175,9 @@ describe('EventConfirmation (US-24)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ya no está' }));
 
-    expect(await screen.findByText('Si otro vecino también lo confirma, dejamos de mostrarlo en el mapa.')).toBeInTheDocument();
+    expect(await screen.findByText('Gracias por avisar')).toBeInTheDocument();
+    expect(screen.getByText(/Si otro vecino también lo confirma, dejamos de mostrarlo en el mapa\./)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '¿Qué ves ahora?' })).toBeInTheDocument();
   });
 
   it('si con su "Ya no está" el evento vence, lo muestra vencido con el motivo y quita los botones', async () => {
