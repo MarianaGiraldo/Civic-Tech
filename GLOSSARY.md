@@ -27,7 +27,7 @@ El registro que agrupa todos los **Reportes** del mismo **Incidente**. Es lo que
 _Avoid_: incidente (para el registro), caso, alerta
 
 **Sumarse**:
-Cuando un **Reporte** nuevo cae en un **Evento activo** de la misma **Categoría** a menos de 50 m, se suma a ese **Evento** en vez de crear otro.
+Cuando un **Reporte** nuevo cae en un **Evento activo** de la misma **Categoría** a 50 m o menos, se suma a ese **Evento** en vez de crear otro.
 _Avoid_: deduplicar, fusionar, confirmar (para reportes)
 
 **Evento activo**:

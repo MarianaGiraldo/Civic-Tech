@@ -24,7 +24,7 @@ Fuera de alcance: operador, brigada, fotos, comentarios, historial, marcar como 
 
 ## Reglas de negocio
 
-- Agrupación (D8, REQ-04): un reporte se suma a un evento ACTIVO de la misma categoría a menos de 50 m. Usar `ST_DWithin` sobre `geography`, nunca sobre `geometry` en 4326 (mediría en grados). Índice GiST en las columnas de ubicación. Si se suma, el evento guarda la gravedad más alta reportada.
+- Agrupación (D8, REQ-04): un reporte se suma a un evento ACTIVO de la misma categoría a 50 m o menos (`ST_DWithin` incluye el borde). Usar `ST_DWithin` sobre `geography`, nunca sobre `geometry` en 4326 (mediría en grados). Índice GiST en las columnas de ubicación. Si se suma, el evento guarda la gravedad más alta reportada.
 - Una sola alerta por incidente (D20): solo el reporte que crea el evento dispara notificaciones. Los que se suman no notifican.
 - A quién avisar (REQ-28): suscripciones activas cuya zona está a una distancia menor o igual a su `radio_m` del evento, excepto el dispositivo que reportó. Cada envío se guarda en `notificacion` con la hora, para medir la latencia (RNF-14: menos de 30 s en el 95 % de los casos).
 - Vencimiento (D15): un evento nace con `vence_en = now() + 60 min`. Lo corren a `now() + 60 min` el primer "Sigue ahí" de cada dispositivo y cada reporte que se suma al evento. Pasa a VENCIDO cuando se pasa `vence_en` (motivo `sin_confirmaciones`, job de pg_cron cada minuto) o cuando dos dispositivos distintos tienen "Ya no está" (motivo `ya_no_esta`, se revisa en la misma transacción de la confirmación).
@@ -125,7 +125,7 @@ Textos validados con usuarios (versión v2.2 del prototipo). No los cambies sin 
 
 - Antes de escribir código para una tarea nueva, propón un plan corto y espera aprobación.
 - Trabaja por historia: una historia, sus pruebas y un commit. Cita la historia en el mensaje (por ejemplo `US-04: agrupación a 50 m`), porque el dossier traza requerimiento, pantalla, endpoint, tabla y commit.
-- Pruebas mínimas: la función `registrar_reporte` (se suma a menos de 50 m, crea a más de 50 m, no se suma con otra categoría ni con un evento vencido), el límite de 5 reportes, el vencimiento y los códigos de respuesta de cada endpoint.
+- Pruebas mínimas: la función `registrar_reporte` (se suma a 50 m o menos, crea a más de 50 m, no se suma con otra categoría ni con un evento vencido), el límite de 5 reportes, el vencimiento y los códigos de respuesta de cada endpoint.
 - No subas secretos. No desactives la verificación TLS. No borres migraciones ya aplicadas: crea una nueva.
 - Si una regla de este archivo no se puede cumplir con el stack, dilo y propone una alternativa en lugar de cambiarla en silencio.
 
