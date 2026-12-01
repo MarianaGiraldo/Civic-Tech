@@ -49,8 +49,8 @@ describe('Alertas al crear un evento (US-22)', () => {
       {
         suscripcion: { endpoint: vecino.endpoint, keys: { p256dh: 'p', auth: 'a' } },
         payload: {
-          titulo: 'Civic Tech',
-          cuerpo: 'Incendio · Gravedad alta · a unos 400 m de tu zona',
+          titulo: 'Incendio a 400 m',
+          cuerpo: 'Gravedad alta. Toca para ver el detalle.',
           url: `/eventos/${cuerpo.evento_id}`,
         },
       },
@@ -216,14 +216,14 @@ describe('Alertas al crear un evento (US-22)', () => {
   });
 
   it.each([
-    ['BAJA', 'accidente_transito', 'Accidente de tránsito · Gravedad baja'],
-    ['MEDIA', 'seguridad', 'Seguridad · Gravedad media'],
-  ])('el texto lleva la categoría y la gravedad %s en palabras', async (gravedad, categoria, inicio) => {
+    ['BAJA', 'accidente_transito', 'Accidente de tránsito a 730 m', 'Gravedad baja. Toca para ver el detalle.'],
+    ['MEDIA', 'seguridad', 'Seguridad a 730 m', 'Gravedad media. Toca para ver el detalle.'],
+  ])('el texto lleva la categoría, la distancia y la gravedad %s en palabras (pantalla 09)', async (gravedad, categoria, titulo, cuerpo) => {
     await vecinoSuscrito(Z, 1000);
     const reportante = await vecinoConConsentimiento(pedir);
 
     await reportar(reportante.token, { categoria, gravedad, ...(await proyectar(Z, 733, 45)) });
 
-    expect(enviador.llamadas[0].payload.cuerpo).toBe(`${inicio} · a unos 730 m de tu zona`);
+    expect(enviador.llamadas[0].payload).toMatchObject({ titulo, cuerpo });
   });
 });
