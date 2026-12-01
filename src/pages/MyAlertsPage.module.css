@@ -1,0 +1,29 @@
+.contenido {
+  display: grid;
+  gap: var(--espacio-16);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-16);
+}
+
+.contenido p {
+  margin: 0;
+}
+
+.confirmar {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.exito {
+  color: var(--exito-fuerte);
+}
+
+.peligro {
+  color: var(--peligro-fuerte);
+}
