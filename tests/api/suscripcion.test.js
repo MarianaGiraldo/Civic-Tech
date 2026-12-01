@@ -10,7 +10,7 @@ beforeEach(async () => {
   await db()`delete from suscripcion_alerta`;
 });
 
-const PUSH = { endpoint: 'https://push.ejemplo/abc', keys: { p256dh: 'p256', auth: 'aut' } };
+const PUSH = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p256', auth: 'aut' } };
 const guardar = (token, cuerpo) => pedir('/alertas/suscripcion', { metodo: 'PUT', token, cuerpo });
 const leer = (token) => pedir('/alertas/suscripcion', { token });
 
@@ -60,10 +60,10 @@ describe('PUT /alertas/suscripcion (US-23)', () => {
     await guardar(token, { zona: { lat: 4.6, lon: -74.08 }, push: PUSH });
     await db()`update suscripcion_alerta set activa = false where dispositivo_id = ${id}`;
 
-    await guardar(token, { push: { endpoint: 'https://push.ejemplo/nuevo', keys: { p256dh: 'x', auth: 'y' } } });
+    await guardar(token, { push: { endpoint: 'https://fcm.googleapis.com/fcm/send/nuevo', keys: { p256dh: 'x', auth: 'y' } } });
 
     const [fila] = await db()`select endpoint, activa from suscripcion_alerta where dispositivo_id = ${id}`;
-    expect(fila).toEqual({ endpoint: 'https://push.ejemplo/nuevo', activa: true });
+    expect(fila).toEqual({ endpoint: 'https://fcm.googleapis.com/fcm/send/nuevo', activa: true });
   });
 
   it.each([300, 500, 1000])('acepta el radio %i', async (radio_m) => {
@@ -79,6 +79,7 @@ describe('PUT /alertas/suscripcion (US-23)', () => {
     ['sin push la primera vez', { radio_m: 500, zona: { lat: 4.6, lon: -74.08 } }],
     ['con zona fuera de rango', { radio_m: 500, zona: { lat: 95, lon: -74.08 }, push: PUSH }],
     ['con push sin https', { radio_m: 500, zona: { lat: 4.6, lon: -74.08 }, push: { ...PUSH, endpoint: 'http://x' } }],
+    ['con push a un host que no es de push', { radio_m: 500, zona: { lat: 4.6, lon: -74.08 }, push: { ...PUSH, endpoint: 'https://ejemplo.com/recibe' } }],
   ])('responde 422 con %s y no guarda nada', async (_caso, cuerpo) => {
     const { token, id } = await vecinoConConsentimiento(pedir);
 

@@ -17,7 +17,7 @@ let numero = 0;
 /** Vecino suscrito con la zona en `zona` y radio `radio_m`. Devuelve { token, id, endpoint }. */
 async function vecinoSuscrito(zona, radio_m = 500) {
   const vecino = await vecinoConConsentimiento(pedir);
-  const endpoint = `https://push.ejemplo/${++numero}`;
+  const endpoint = `https://fcm.googleapis.com/fcm/send/${++numero}`;
   const { status } = await pedir('/alertas/suscripcion', {
     metodo: 'PUT',
     token: vecino.token,
