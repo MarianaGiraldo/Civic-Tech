@@ -14,7 +14,7 @@ Solo estas 9 historias Must (D13, 32 puntos). No agregues funciones fuera de est
 | US-23 | Activar ubicación y alertas, y elegir radio: 300, 500 (por defecto) o 1000 m |
 | US-01 | Reportar con 3 toques: categoría, gravedad y enviar |
 | US-02 | La ubicación sale del GPS sin que la persona la escriba |
-| US-15 | En emergencia médica e incendio, aviso para llamar al 123 antes de enviar |
+| US-15 | Aviso para llamar al 123 antes de enviar, si la categoría es emergencia médica o incendio, o si la gravedad es Alta |
 | US-04 | Agrupar reportes del mismo incidente en un evento |
 | US-22 | Alerta push al vecino cuando se crea un evento dentro de su radio |
 | US-17 | Ver en mapa y lista los eventos activos cerca |
@@ -59,10 +59,10 @@ Tablas del diagrama entidad-relación del Hito 2. No agregues campos que ninguna
 | categoria | id, codigo, nombre, icono, muestra_123 (bool) |
 | evento | id, categoria_id, ubicacion geography(Point,4326), gravedad ('BAJA', 'MEDIA', 'ALTA'), estado ('ACTIVO', 'VENCIDO'), creado_en, vence_en, vencido_en, motivo_vencimiento ('sin_confirmaciones', 'ya_no_esta') |
 | reporte | id, evento_id, dispositivo_id, gravedad, ubicacion geography(Point,4326), precision_m, punto_manual (bool), creado_en |
-| confirmacion | id, evento_id, dispositivo_id, tipo ('sigue_ahi', 'ya_no_esta'), creado_en, actualizado_en; único (evento_id, dispositivo_id) |
+| confirmacion | id, evento_id, dispositivo_id, tipo ('sigue_ahi', 'ya_no_esta'), primer_sigue_ahi_en (null hasta el primer "Sigue ahí" del dispositivo; después no cambia), creado_en, actualizado_en; único (evento_id, dispositivo_id) |
 | notificacion | id, evento_id, suscripcion_id, enviado_en, ok (bool) |
 
-Categorías (D7): accidente de tránsito, seguridad, infraestructura, emergencia médica (muestra_123) e incendio (muestra_123).
+Categorías (D7): accidente de tránsito, seguridad, infraestructura, emergencia médica (muestra_123) e incendio (muestra_123). El aviso del 123 aparece si la categoría tiene muestra_123 o si la gravedad es Alta, como en el Figma.
 
 La agrupación y la creación del evento van en una sola función SQL (`registrar_reporte`) que corre en una transacción, para que dos reportes simultáneos no creen dos eventos.
 
@@ -83,7 +83,7 @@ Todas las rutas bajo `/api/v1`, JSON.
 | POST /reportes | 201 con evento_id, sumado (bool), vecinos_avisados y contador; 403 sin consentimiento; 422 sin gravedad; 429 límite |
 | GET /eventos?lat=&lon=&radio= | 200, solo ACTIVOS, del más cercano al más lejano, con contador |
 | GET /eventos/{id} | 200 con estado, contador y `mi_confirmacion` (null, 'sigue_ahi' o 'ya_no_esta'); un evento VENCIDO también responde 200; 404 si no existe |
-| PUT /eventos/{id}/confirmacion | Body `{ "tipo": "sigue_ahi" \| "ya_no_esta" }`. 200 con estado, contador y vence_en; 403 sin consentimiento; 410 si ya venció |
+| PUT /eventos/{id}/confirmacion | Body `{ "tipo": "sigue_ahi" \| "ya_no_esta" }`. 200 con estado, contador y vence_en; 403 sin consentimiento; 410 si ya venció; 422 si el tipo no es válido |
 
 No hay PATCH ni DELETE sobre /eventos: el estado lo cambia solo el servidor.
 
@@ -120,6 +120,17 @@ Textos validados con usuarios (versión v2.2 del prototipo). No los cambies sin 
 - Después de "Ya no está": "Si otro vecino también lo confirma, dejamos de mostrarlo en el mapa."
 - Permisos: "Toca cada botón y elige “Permitir” en tu celular". La configuración muestra "Paso 1 de 2" y "Paso 2 de 2".
 - Aviso de privacidad: "Guardamos tu zona aproximada y la puedes borrar".
+
+## Diseño (Figma)
+
+Archivo: [Civic Tech - Prototipo Hito 2](https://www.figma.com/design/Ag1SAeBGAanE8WZgAMyC5k/Civic-Tech---Prototipo-Hito-2). La página "Sistema" tiene los componentes y las variables; "Prototipo (celular y escritorio)" tiene las pantallas. La versión de referencia es la v2.4.
+
+- Lee el frame de la pantalla que vas a construir antes de escribir su código. El enlace de cada pantalla está en su issue.
+- Lo que devuelve Figma es una referencia: adáptalo a los componentes de `src/components/ui` y a las variables de `tokens.css`, sin estilos sueltos.
+- Las variables de Figma pasan a `tokens.css` con el mismo nombre, cambiando la barra por guion.
+- Si un texto de Figma choca con los textos validados de este archivo, ganan los de este archivo.
+- Las pantallas "Reporte · categoría · gravedad", "· Error" y "Permisos · radio · estado" son estados de ReportPage y AlertsSetupPage, no páginas.
+- La pantalla 16 (Falta gravedad) quedó sin uso: el error de gravedad está en las pantallas "· Error".
 
 ## Cómo trabajar
 
