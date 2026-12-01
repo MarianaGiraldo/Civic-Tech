@@ -1,0 +1,23 @@
+.confirmacion {
+  display: grid;
+  gap: var(--espacio-16);
+  justify-items: center;
+  text-align: center;
+}
+
+.confirmacion > p {
+  margin: 0;
+}
+
+.icono {
+  display: flex;
+  padding: var(--espacio-12);
+  border-radius: var(--radio-completo);
+  color: var(--exito-fuerte);
+  background: var(--exito-suave);
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}

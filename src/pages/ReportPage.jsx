@@ -1,0 +1,130 @@
+// Reportar con 3 toques (US-01): categoría, gravedad y Enviar. La ubicación sale del GPS (US-02).
+import { useEffect, useState } from 'react';
+import { obtenerCategorias } from '../api/categorias.js';
+import { enviarReporte } from '../api/reportes.js';
+import { Button } from '../components/ui/Button.jsx';
+import { Icon } from '../components/ui/Icon.jsx';
+import { Notice } from '../components/ui/Notice.jsx';
+import { TopBar } from '../components/ui/TopBar.jsx';
+import { CategoryPicker } from '../features/reportes/CategoryPicker.jsx';
+import { LocationStatus } from '../features/reportes/LocationStatus.jsx';
+import { ReportConfirmation } from '../features/reportes/ReportConfirmation.jsx';
+import { SeverityPicker } from '../features/reportes/SeverityPicker.jsx';
+import { useReportForm } from '../features/reportes/useReportForm.js';
+import { useGeolocation } from '../hooks/useGeolocation.js';
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
+import { navegar } from '../hooks/useRuta.js';
+import styles from './ReportPage.module.css';
+
+const ERRORES_DEL_SERVIDOR = {
+  429: 'Ya enviaste 5 reportes en los últimos 10 minutos. Espera unos minutos antes de enviar otro.',
+  403: 'Primero tienes que aceptar el aviso de privacidad.',
+};
+
+export function ReportPage() {
+  const enLinea = useOnlineStatus();
+  const formulario = useReportForm();
+  const gps = useGeolocation();
+  const [categorias, setCategorias] = useState(null);
+  const [envio, setEnvio] = useState({ estado: 'editando' });
+
+  useEffect(() => {
+    obtenerCategorias()
+      .then(setCategorias)
+      .catch(() => setCategorias([]));
+  }, []);
+
+  useEffect(() => {
+    if (envio.estado === 'enviado') document.getElementById('titulo-confirmacion')?.focus();
+  }, [envio.estado]);
+
+  const ubicacion = gps.estado === 'listo' ? { lat: gps.posicion.lat, lon: gps.posicion.lon, precision_m: gps.posicion.precision } : null;
+
+  async function enviar(evento) {
+    evento.preventDefault();
+    if (!enLinea || envio.estado === 'enviando') return;
+    if (!formulario.validar() || !ubicacion) return;
+    setEnvio({ estado: 'enviando' });
+    try {
+      const resultado = await enviarReporte({
+        categoria_id: formulario.categoriaId,
+        gravedad: formulario.gravedad,
+        lat: ubicacion.lat,
+        lon: ubicacion.lon,
+        precision_m: ubicacion.precision_m,
+        punto_manual: false,
+      });
+      setEnvio({ estado: 'enviado', resultado });
+    } catch (error) {
+      setEnvio({
+        estado: 'error',
+        mensaje: ERRORES_DEL_SERVIDOR[error.status] ?? 'No pudimos enviar el reporte. Inténtalo de nuevo.',
+      });
+    }
+  }
+
+  const volver = () => navegar('/');
+
+  if (!enLinea && envio.estado !== 'enviado') {
+    // Pantalla 15. No hay cola sin conexión (US-14 está fuera del MVP): no se guarda nada para después.
+    return (
+      <>
+        <TopBar title="Reportar" onBack={volver} />
+        <main className={styles.contenido}>
+          <Notice variant="advertencia" icon="sin-conexion" title="Sin conexión" role="alert">
+            <p>Necesitas internet para enviar el reporte. Vuelve a intentarlo cuando tengas señal.</p>
+            <p>Si es una emergencia, llama tú al 123.</p>
+          </Notice>
+          <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
+            Llamar directamente al 123
+          </Button>
+        </main>
+      </>
+    );
+  }
+
+  if (envio.estado === 'enviado') {
+    return (
+      <>
+        <TopBar title="Reporte enviado" />
+        <main className={styles.contenido}>
+          <ReportConfirmation
+            resultado={envio.resultado}
+            onVerEvento={(id) => navegar(`/eventos/${id}`)}
+            onInicio={volver}
+          />
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <TopBar title="Reportar" onBack={volver} />
+      <main className={styles.contenido}>
+        <form className={styles.formulario} onSubmit={enviar} noValidate>
+          {categorias === null ? (
+            <p role="status">Cargando categorías…</p>
+          ) : (
+            <CategoryPicker
+              categorias={categorias}
+              value={formulario.categoriaId}
+              onChange={formulario.elegirCategoria}
+              error={formulario.errores.categoria}
+            />
+          )}
+          <SeverityPicker value={formulario.gravedad} onChange={formulario.elegirGravedad} error={formulario.errores.gravedad} />
+          <LocationStatus estado={gps.estado} precision={gps.posicion?.precision} />
+          {envio.estado === 'error' && (
+            <Notice variant="peligro" role="alert">
+              <p>{envio.mensaje}</p>
+            </Notice>
+          )}
+          <Button type="submit" block disabled={envio.estado === 'enviando'}>
+            {envio.estado === 'enviando' ? 'Enviando…' : 'Enviar'}
+          </Button>
+        </form>
+      </main>
+    </>
+  );
+}
