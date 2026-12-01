@@ -15,3 +15,12 @@
   color: var(--peligro-fuerte);
   font: var(--tipo-cuerpo-fuerte);
 }
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.iconoGrande {
+  color: var(--texto-secundario);
+}
