@@ -1,0 +1,21 @@
+.flotante {
+  position: fixed;
+  right: var(--espacio-16);
+  bottom: calc(var(--espacio-24) + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  min-height: 56px;
+  padding: var(--espacio-12) var(--espacio-24);
+  border: 0;
+  border-radius: var(--radio-completo);
+  font: var(--tipo-boton);
+  color: var(--texto-invertido);
+  background: var(--accion-primaria);
+  cursor: pointer;
+}
+
+.flotante:active {
+  background: var(--accion-primaria-presionada);
+}

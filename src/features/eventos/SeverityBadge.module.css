@@ -1,0 +1,23 @@
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-8);
+  border-radius: var(--radio-completo);
+  font: var(--tipo-etiqueta);
+}
+
+.BAJA {
+  color: var(--gravedad-baja);
+  background: var(--gravedad-baja-suave);
+}
+
+.MEDIA {
+  color: var(--gravedad-media);
+  background: var(--gravedad-media-suave);
+}
+
+.ALTA {
+  color: var(--gravedad-alta);
+  background: var(--gravedad-alta-suave);
+}

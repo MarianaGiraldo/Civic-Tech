@@ -4,6 +4,7 @@ import { TopBar } from './components/ui/TopBar.jsx';
 import { useConsentimiento } from './features/privacidad/useConsentimiento.js';
 import { navegar, useRuta } from './hooks/useRuta.js';
 import { ConsentPage } from './pages/ConsentPage.jsx';
+import { EventDetailPage } from './pages/EventDetailPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { PushTestPage } from './pages/PushTestPage.jsx';
 import { ReportPage } from './pages/ReportPage.jsx';
@@ -49,5 +50,15 @@ export function App() {
   }
 
   if (ruta === '/reportar') return <ReportPage />;
+  const detalle = /^\/eventos\/([^/]+)\/?$/.exec(ruta);
+  if (detalle) return <EventDetailPage key={detalle[1]} id={decodificar(detalle[1])} />;
   return <HomePage />;
+}
+
+function decodificar(segmento) {
+  try {
+    return decodeURIComponent(segmento);
+  } catch {
+    return segmento;
+  }
 }

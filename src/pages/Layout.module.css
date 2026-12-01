@@ -1,0 +1,56 @@
+/* Inicio y detalle: mobile first, mapa arriba y contenido abajo.
+   Desde 1024 px, el contenido pasa a un panel lateral de 400 px y el mapa ocupa el resto. */
+.pagina {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.mapa {
+  height: 40vh;
+  min-height: 240px;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-16);
+  padding: var(--espacio-16);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.panel p {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .cuerpo {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    height: calc(100dvh - 57px);
+  }
+
+  .panel {
+    grid-column: 1;
+    grid-row: 1;
+    overflow-y: auto;
+    border-right: 1px solid var(--borde-sutil);
+  }
+
+  .mapa {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+  }
+}

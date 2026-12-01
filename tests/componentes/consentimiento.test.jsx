@@ -65,7 +65,7 @@ describe('ConsentPage', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Categorías' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Cerca de ti' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Acepto' })).not.toBeInTheDocument();
   });
 
