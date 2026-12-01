@@ -143,3 +143,69 @@ describe('EventDetailPage (US-17)', () => {
     expect(await screen.findByRole('button', { name: 'Atrás' })).toBeInTheDocument();
   });
 });
+
+describe('EventConfirmation (US-24)', () => {
+  const confirmaciones = (llamadas) => llamadas.filter((l) => l.metodo === 'PUT');
+
+  it('muestra los dos botones y marca la confirmación actual', async () => {
+    abrir('/eventos/e1', { 'GET /eventos/:id': () => detalle({ mi_confirmacion: 'sigue_ahi' }) });
+
+    expect(await screen.findByRole('button', { name: 'Sigue ahí' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Ya no está' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('"Sigue ahí" manda el PUT y actualiza el contador', async () => {
+    const llamadas = abrir('/eventos/e1', {
+      'PUT /eventos/:id/confirmacion': () => ({ estado: 'ACTIVO', contador: 4, vence_en: hace(-60), mi_confirmacion: 'sigue_ahi' }),
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sigue ahí' }));
+
+    expect(confirmaciones(llamadas)[0]).toMatchObject({ ruta: '/eventos/e1/confirmacion', cuerpo: { tipo: 'sigue_ahi' } });
+    expect(await screen.findByText('4 vecinos lo vieron')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sigue ahí' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('después de "Ya no está" muestra el texto validado y el evento sigue en pantalla', async () => {
+    abrir('/eventos/e1', {
+      'PUT /eventos/:id/confirmacion': () => ({ estado: 'ACTIVO', contador: 2, vence_en: hace(-60), mi_confirmacion: 'ya_no_esta' }),
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ya no está' }));
+
+    expect(await screen.findByText('Si otro vecino también lo confirma, dejamos de mostrarlo en el mapa.')).toBeInTheDocument();
+  });
+
+  it('si con su "Ya no está" el evento vence, lo muestra como vencido y quita los botones', async () => {
+    abrir('/eventos/e1', {
+      'PUT /eventos/:id/confirmacion': () => ({ estado: 'VENCIDO', contador: 1, vence_en: hace(-60), mi_confirmacion: 'ya_no_esta' }),
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ya no está' }));
+
+    expect(await screen.findByRole('heading', { name: 'Este evento ya no está activo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sigue ahí' })).not.toBeInTheDocument();
+  });
+
+  it('con 410 vuelve a cargar el evento y lo muestra vencido', async () => {
+    let vencido = false;
+    abrir('/eventos/e1', {
+      'GET /eventos/:id': () => (vencido ? detalle({ estado: 'VENCIDO', motivo_vencimiento: 'sin_confirmaciones' }) : detalle()),
+      'PUT /eventos/:id/confirmacion': () => {
+        vencido = true;
+        return [410, { error: 'Este evento ya no está activo' }];
+      },
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sigue ahí' }));
+
+    expect(await screen.findByRole('heading', { name: 'Este evento ya no está activo' })).toBeInTheDocument();
+  });
+
+  it('un evento vencido no muestra los botones', async () => {
+    abrir('/eventos/e1', { 'GET /eventos/:id': () => detalle({ estado: 'VENCIDO', motivo_vencimiento: 'ya_no_esta' }) });
+
+    await screen.findByRole('heading', { name: 'Este evento ya no está activo' });
+    expect(screen.queryByRole('button', { name: 'Ya no está' })).not.toBeInTheDocument();
+  });
+});
