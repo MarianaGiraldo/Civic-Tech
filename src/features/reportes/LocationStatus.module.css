@@ -13,3 +13,9 @@
   color: var(--exito-fuerte);
   background: var(--exito-suave);
 }
+
+.bloque {
+  display: grid;
+  gap: var(--espacio-8);
+  justify-items: stretch;
+}

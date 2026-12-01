@@ -1,0 +1,26 @@
+.selector {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.marco {
+  position: relative;
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
+  border: 1px solid var(--borde-sutil);
+}
+
+.mapa {
+  height: 260px;
+}
+
+/* El pin apunta con la punta al centro del mapa. */
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -100%);
+  color: var(--peligro-fuerte);
+  pointer-events: none;
+  z-index: 500;
+}

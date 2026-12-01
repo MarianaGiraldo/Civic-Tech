@@ -9,3 +9,9 @@
   display: grid;
   gap: var(--espacio-24);
 }
+
+.aviso {
+  margin: 0;
+  color: var(--peligro-fuerte);
+  font: var(--tipo-cuerpo-fuerte);
+}
