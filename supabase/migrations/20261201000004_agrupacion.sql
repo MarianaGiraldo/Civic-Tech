@@ -34,13 +34,15 @@ begin
   perform pg_advisory_xact_lock(hashtext('registrar_reporte'), p_categoria_id);
 
   -- Candidato: ACTIVO y sin vencer aunque el job no haya corrido, misma categoría, a 50 m o menos
-  -- (ST_DWithin sobre geography mide en metros e incluye el borde). El más cercano; si empatan, el más antiguo.
+  -- (ST_DWithin sobre geography mide en metros). El más cercano; si empatan, el más antiguo.
+  -- El borde cuenta: un punto a 50 m exactos (ST_Distance = 50) a veces da ST_DWithin(…, 50) = false
+  -- por redondeo de punto flotante, según la dirección. Por eso se compara con 50 m + 1 mm.
   select e.id into v_evento_id
   from evento e
   where e.categoria_id = p_categoria_id
     and e.estado = 'ACTIVO'
     and e.vence_en > now()
-    and extensions.st_dwithin(e.ubicacion, v_ubicacion, 50)
+    and extensions.st_dwithin(e.ubicacion, v_ubicacion, 50.001)
   order by extensions.st_distance(e.ubicacion, v_ubicacion), e.creado_en, e.id
   limit 1
   for update;
