@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../../api/_lib/db.js';
-import { cuerpoReporte, limpiarEventos, vecinoConConsentimiento } from './ayudas.js';
+import { cuerpoReporte, limpiarEventos, P, proyectar, vecinoConConsentimiento } from './ayudas.js';
 import { usarEnviadorFalso } from './falsos/enviador-push.js';
 import { nuevoToken, usarApi } from './servidor.js';
 
@@ -104,6 +104,28 @@ describe('POST /reportes (US-01)', () => {
       const [{ total }] = await db()`select count(*)::int as total from reporte where dispositivo_id = ${id}`;
       expect(total).toBe(5);
     });
+  });
+});
+
+describe('POST /reportes agrupa (US-04)', () => {
+  it('un reporte a 30 m de la misma categoría responde sumado = true con el mismo evento y contador 2', async () => {
+    const a = await vecinoConConsentimiento(pedir);
+    const b = await vecinoConConsentimiento(pedir);
+    const primero = await reportar(a.token, { categoria: 'incendio' });
+
+    const { status, cuerpo } = await reportar(b.token, { categoria: 'incendio', ...(await proyectar(P, 30)) });
+
+    expect(status).toBe(201);
+    expect(cuerpo).toEqual({ evento_id: primero.cuerpo.evento_id, sumado: true, vecinos_avisados: 0, contador: 2 });
+  });
+
+  it('un reporte que se suma cuenta para el límite del dispositivo', async () => {
+    const a = await vecinoConConsentimiento(pedir);
+    for (let i = 0; i < 5; i++) await reportar(a.token, { categoria: 'incendio' });
+    const [{ eventos }] = await db()`select count(*)::int as eventos from evento`;
+    expect(eventos).toBe(1);
+
+    expect((await reportar(a.token, { categoria: 'incendio' })).status).toBe(429);
   });
 });
 

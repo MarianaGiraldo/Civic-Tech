@@ -56,3 +56,26 @@ export async function limpiarEventos() {
   await db()`delete from reporte`;
   await db()`delete from evento`;
 }
+
+/** Punto a `metros` de `punto` en la dirección `azimut` (grados desde el norte), calculado por PostGIS. */
+export async function proyectar(punto, metros, azimut = 0) {
+  const [p] = await db()`
+    select st_y(q::geometry) as lat, st_x(q::geometry) as lon from (
+      select st_project(st_setsrid(st_makepoint(${punto.lon}, ${punto.lat}), 4326)::geography, ${metros}::float8, radians(${azimut}::float8)) as q
+    ) t`;
+  return p;
+}
+
+/** Llama a registrar_reporte directamente en SQL (seam 2 del #1). */
+export async function registrarReporte({ dispositivoId, categoria = 'incendio', gravedad = 'MEDIA', punto = P }, sql = db()) {
+  const [fila] = await sql`
+    select * from registrar_reporte(${dispositivoId}, ${await idCategoria(categoria)}, ${gravedad},
+      ${punto.lat}, ${punto.lon}, ${10}, ${false})`;
+  return fila;
+}
+
+/** Crea un dispositivo directo en la base (sin token), para las pruebas de SQL. */
+export async function nuevoDispositivo() {
+  const [{ id }] = await db()`insert into dispositivo (plataforma) values ('otro') returning id`;
+  return id;
+}
