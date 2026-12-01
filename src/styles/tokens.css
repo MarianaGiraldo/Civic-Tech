@@ -1,0 +1,85 @@
+/*
+ * Variables del sistema de diseño (Figma, página "Sistema", v2.4).
+ * Mismo nombre que en Figma, con guion en lugar de barra.
+ * Los componentes usan solo las semánticas; las primitivas existen para definirlas.
+ */
+:root {
+  /* Primitivos */
+  --gris-0: #ffffff;
+  --gris-50: #f3f5f7;
+  --gris-200: #dde2e7;
+  --gris-500: #7a8794;
+  --gris-700: #4b5865;
+  --gris-900: #16202a;
+  --azul-50: #eaf1f7;
+  --azul-600: #0a5ca8;
+  --azul-800: #084a87;
+  --pizarra-700: #3d5a73;
+  --rojo-50: #fdecec;
+  --rojo-700: #a4161a;
+  --rojo-800: #7f1013;
+  --ambar-50: #fff4e0;
+  --ambar-700: #8a4b00;
+  --verde-50: #e8f3ec;
+  --verde-700: #1e6b3a;
+
+  /* Color (semánticas) */
+  --fondo-base: var(--gris-0);
+  --fondo-superficie: var(--gris-50);
+  --fondo-seleccion: var(--azul-50);
+  --texto-principal: var(--gris-900);
+  --texto-secundario: var(--gris-700);
+  --texto-invertido: var(--gris-0);
+  --texto-accion: var(--azul-600);
+  --texto-deshabilitado: var(--gris-500);
+  --borde-control: var(--gris-500);
+  --borde-sutil: var(--gris-200);
+  --borde-accion: var(--azul-600);
+  --borde-foco: var(--azul-600);
+  --accion-primaria: var(--azul-600);
+  --accion-primaria-presionada: var(--azul-800);
+  --peligro-fuerte: var(--rojo-700);
+  --peligro-suave: var(--rojo-50);
+  --peligro-presionado: var(--rojo-800);
+  --exito-fuerte: var(--verde-700);
+  --exito-suave: var(--verde-50);
+  --gravedad-alta: var(--rojo-700);
+  --gravedad-alta-suave: var(--rojo-50);
+  --gravedad-media: var(--ambar-700);
+  --gravedad-media-suave: var(--ambar-50);
+  --gravedad-baja: var(--pizarra-700);
+  --gravedad-baja-suave: var(--azul-50);
+  --icono-principal: var(--gris-900);
+  --icono-secundario: var(--gris-700);
+  --icono-accion: var(--azul-600);
+  --icono-invertido: var(--gris-0);
+
+  /* Espaciado */
+  --espacio-4: 4px;
+  --espacio-8: 8px;
+  --espacio-12: 12px;
+  --espacio-16: 16px;
+  --espacio-24: 24px;
+  --espacio-32: 32px;
+  --espacio-40: 40px;
+  --tamano-area-tactil: 48px;
+
+  /* Radio */
+  --radio-control: 8px;
+  --radio-tarjeta: 12px;
+  --radio-panel: 16px;
+  --radio-completo: 999px;
+
+  /*
+   * Estilos de texto de Figma. En rem para que respeten el tamaño de texto del celular (RNF-10).
+   * Inter si está instalada; si no, la fuente del sistema.
+   */
+  --fuente: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tipo-titulo-1: 700 1.75rem / 2.125rem var(--fuente);
+  --tipo-titulo-2: 600 1.375rem / 1.75rem var(--fuente);
+  --tipo-titulo-3: 600 1.125rem / 1.5rem var(--fuente);
+  --tipo-cuerpo-regular: 400 1rem / 1.5rem var(--fuente);
+  --tipo-cuerpo-fuerte: 600 1rem / 1.5rem var(--fuente);
+  --tipo-etiqueta: 500 1rem / 1.25rem var(--fuente);
+  --tipo-boton: 600 1rem / 1.25rem var(--fuente);
+}

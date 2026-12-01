@@ -40,12 +40,12 @@ Fuera de alcance: operador, brigada, fotos, comentarios, historial, marcar como 
 
 - Frontend: React con Vite, `vite-plugin-pwa` con estrategia injectManifest (necesitamos un `sw.js` propio para el push), CSS Modules. Mapa con Leaflet y teselas de OpenStreetMap.
 - API: funciones serverless de Vercel en Node, bajo `/api/v1`, en el mismo repositorio. Una función por recurso del mapa de API.
-- Base de datos: Supabase (PostgreSQL con PostGIS y pg_cron). La API se conecta con la service key, que solo vive en variables de entorno del servidor. El frontend nunca habla directo con las tablas.
+- Base de datos: Supabase (PostgreSQL con PostGIS y pg_cron). La API se conecta con `DATABASE_URL` usando la librería `postgres` (con `prepare: false`, porque apunta al pooler de Supabase en modo transacción). Las credenciales solo viven en variables de entorno del servidor. El frontend nunca habla directo con las tablas.
 - Push: Web Push con llaves VAPID y la librería `web-push`, enviado desde el handler de POST /reportes. Si el servicio de push responde 404 o 410, se borra la suscripción.
 - Identidad: sin cuentas. POST /dispositivos crea un dispositivo y devuelve un token anónimo firmado (JWT con `jose`, secreto en `TOKEN_SECRET`). La PWA lo guarda y lo manda en `Authorization: Bearer`.
 - Despliegue: Vercel para frontend y API, Supabase para la base.
 
-Variables de entorno (en `.env.example`, nunca valores reales en el repo): `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL`, `TOKEN_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+Variables de entorno (en `.env.example`, nunca valores reales en el repo): `DATABASE_URL`, `TOKEN_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Opcionales, sin uso por ahora: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
 
 ## Modelo de datos
 
@@ -68,11 +68,11 @@ La agrupación y la creación del evento van en una sola función SQL (`registra
 
 ## API
 
-Todas las rutas bajo `/api/v1`, JSON.
+Todas las rutas bajo `/api/v1`, JSON. Todas las rutas menos POST /dispositivos exigen el token; sin token, con token inválido o con un dispositivo inexistente responden 401.
 
 | Método y ruta | Respuestas |
 | --- | --- |
-| POST /dispositivos | 201 con token |
+| POST /dispositivos | Body `{ "plataforma": "android" \| "ios" \| "otro" }`. 201 con token; 422 si la plataforma no es válida |
 | GET /aviso-privacidad/vigente | 200 con texto y versión |
 | POST /consentimientos | 201 |
 | GET /push/clave-publica | 200 |
@@ -99,7 +99,7 @@ src/
   features/reportes/     # CategoryPicker, SeverityPicker, LocationStatus, EmergencyCallNotice, ReportConfirmation, useReportForm
   features/eventos/      # SeverityBadge, EventCard, EventList, EventDetail, EventMap, useNearbyEvents
   features/alertas/      # RadiusPicker, usePushSubscription
-  pages/                 # ConsentPage, AlertsSetupPage, HomePage, ReportPage, EventDetailPage
+  pages/                 # ConsentPage, AlertsSetupPage, MyAlertsPage, HomePage, ReportPage, EventDetailPage
   api/                   # una función por endpoint
   hooks/                 # useGeolocation, useOnlineStatus, useMediaQuery
 ```
@@ -108,7 +108,8 @@ src/
 - Las variantes de Figma son props (`variant`, `selected`, `severity`), no componentes distintos.
 - Los componentes usan solo variables semánticas de `tokens.css`, nunca colores fijos.
 - Accesibilidad (RNF-10): ningún texto menor a 16 px, áreas táctiles de al menos 48 px, foco visible, contraste AA, la gravedad siempre con ícono y texto, y `aria-label` en los botones que son solo ícono. El diseño no se rompe con el texto del celular al 150 %.
-- Mobile first. Desde 1024 px de ancho la lista y el detalle pasan a un panel lateral de 400 px.
+- Mobile first. Desde 1024 px de ancho la lista y el detalle pasan a un panel lateral de 400 px. ReportPage no tiene diseño de escritorio en el MVP: desde 1024 px se muestra la misma columna del celular, centrada. Las pantallas D3 y D4 del Figma quedan fuera del MVP.
+- MyAlertsPage (pantallas 21 a 23) muestra la suscripción activa, permite cambiar el radio y borrar la zona. AlertsSetupPage es solo la configuración inicial.
 - En iPhone, el push solo funciona con la PWA agregada a la pantalla de inicio (iOS 16.4 o superior). Al activar alertas en iOS fuera de modo standalone, mostrar la guía "¿Usas iPhone? Sigue estos 3 pasos" debajo del título.
 
 Textos validados con usuarios (versión v2.2 del prototipo). No los cambies sin pedirlo:
@@ -142,11 +143,11 @@ Archivo: [Civic Tech - Prototipo Hito 2](https://www.figma.com/design/Ag1SAeBGAa
 
 ## Comandos
 
-Completar cuando exista el proyecto:
-
-- Desarrollo: `npm run dev`
-- Pruebas: `npm test`
-- Migraciones: `npx supabase db push`
+- Desarrollo: `npm run dev`. Levanta la PWA y la API en el mismo puerto (el plugin `scripts/api-local.js` monta `api/v1/*`) con las variables de `.env`. Con `npm run dev -- --mode test` usa la base local de `.env.test`.
+- Pruebas: `npm test`. Necesita Docker: levanta Postgres con PostGIS (`postgis/postgis:17-3.5`) en el puerto 54329, aplica las migraciones desde cero y lo apaga al terminar.
+- Migraciones: `npx supabase db push --db-url "<URL del pooler en modo sesión, puerto 5432>"`. El pooler en modo transacción (6543) no sirve para migrar, y la conexión directa solo funciona con IPv6.
+- Build: `npm run build`.
+- Las funciones de `api/v1/` exportan `GET`, `POST`, `PUT` o `DELETE` con `Request` y `Response` estándar. Lo compartido va en `api/_lib/` (Vercel no publica las carpetas que empiezan con `_`).
 
 ## Agent skills
 

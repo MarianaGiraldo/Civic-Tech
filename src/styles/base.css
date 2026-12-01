@@ -1,0 +1,18 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: var(--tipo-cuerpo-regular);
+  color: var(--texto-principal);
+  background: var(--fondo-base);
+  -webkit-text-size-adjust: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--borde-foco);
+  outline-offset: 2px;
+}
