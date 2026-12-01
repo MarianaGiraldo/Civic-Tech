@@ -47,17 +47,31 @@ export function LocationStatus({ gps, marcado, onMarcar, onCambiar, error }) {
   const impreciso = gps.estado === 'listo';
   return (
     <div className={styles.bloque}>
+      {impreciso && (
+        <p className={styles.estado} role="status">
+          <Icon name="ubicacion" /> Ubicación aproximada · precisión {Math.round(gps.posicion.precision)} m
+        </p>
+      )}
       <Notice
         variant="advertencia"
         icon="ubicacion"
-        title={impreciso ? `Tu ubicación no es precisa (${Math.round(gps.posicion.precision)} m)` : 'No tenemos tu ubicación'}
+        title={impreciso ? 'Ubicación aproximada' : 'No pudimos detectar tu ubicación'}
         role={error ? 'alert' : undefined}
       >
-        <p>
-          {impreciso
-            ? 'Mueve el mapa hasta que el pin quede donde pasó y toca "Usar este punto".'
-            : 'Marca en el mapa dónde pasó. El reporte será menos preciso.'}
-        </p>
+        {impreciso ? (
+          <p>Tu reporte será menos preciso. Puedes ajustar el punto en el mapa.</p>
+        ) : (
+          <>
+            {/* Figma 13 no deja marcar el punto; CLAUDE.md sí (punto_manual): la segunda línea es propia. */}
+            <p>Activa el GPS y permite la ubicación en tu navegador.</p>
+            <p>Si no puedes, marca en el mapa dónde pasó. Tu reporte será menos preciso.</p>
+            {gps.reintentar && (
+              <Button variant="secundario" onClick={gps.reintentar}>
+                Activé el GPS, reintentar
+              </Button>
+            )}
+          </>
+        )}
       </Notice>
       <PointPickerMap
         center={impreciso ? gps.posicion : CENTRO_POR_DEFECTO}

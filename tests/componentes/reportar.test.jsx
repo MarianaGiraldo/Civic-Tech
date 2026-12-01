@@ -53,7 +53,7 @@ describe('US-01: reportar con 3 toques', () => {
       precision_m: 12,
       punto_manual: false,
     });
-    expect(await screen.findByText('Tu reporte ya está en el mapa…')).toBeInTheDocument();
+    expect(await screen.findByText('Tu reporte ya está en el mapa. Los bomberos y la policía no reciben este aviso: si es grave, llama al 123.')).toBeInTheDocument();
   });
 
   it('cada categoría tiene ícono y texto', async () => {
@@ -80,7 +80,7 @@ describe('US-01: reportar con 3 toques', () => {
     await usuario.click(await screen.findByRole('radio', { name: 'Accidente de tránsito' }));
     await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
 
-    expect(screen.getByText('Elige la gravedad')).toBeInTheDocument();
+    expect(screen.getByText('Elige la gravedad para enviar')).toBeInTheDocument();
     for (const opcion of screen.getAllByRole('radio').filter((o) => o.name === 'gravedad')) {
       expect(opcion).toHaveAttribute('aria-invalid', 'true');
     }
@@ -97,30 +97,43 @@ describe('US-01: reportar con 3 toques', () => {
     await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya enviaste 5 reportes en los últimos 10 minutos');
-    expect(screen.queryByText('Tu reporte ya está en el mapa…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tu reporte ya está en el mapa. Los bomberos y la policía no reciben este aviso: si es grave, llama al 123.')).not.toBeInTheDocument();
   });
 
-  it('sin conexión muestra la pantalla 15 y no envía nada', async () => {
+  it('sin conexión, al tocar Enviar muestra la pantalla 15 y no envía nada', async () => {
     usarGpsFalso();
     const llamadas = abrirReporte();
-    await screen.findByRole('radio', { name: 'Seguridad' });
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('radio', { name: 'Seguridad' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Baja' }));
 
     act(() => ponerConexion(false));
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Sin conexión');
-    expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Tu reporte no se ha enviado');
+    expect(screen.getByRole('link', { name: 'Llamar al 123' })).toHaveAttribute('href', 'tel:123');
     expect(posts(llamadas)).toHaveLength(0);
   });
 
-  it('al volver la conexión se puede seguir con el reporte', async () => {
+  it('desde la pantalla 15 vuelve al reporte con la selección intacta y reintenta al volver la conexión', async () => {
     usarGpsFalso();
-    ponerConexion(false);
-    abrirReporte();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión');
+    const llamadas = abrirReporte();
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('radio', { name: 'Seguridad' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Baja' }));
+    act(() => ponerConexion(false));
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
 
+    await usuario.click(screen.getByRole('button', { name: 'Volver al reporte' }));
+    expect(screen.getByRole('radio', { name: 'Seguridad' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Baja' })).toBeChecked();
+
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
     act(() => ponerConexion(true));
+    await usuario.click(screen.getByRole('button', { name: 'Reintentar envío' }));
 
-    expect(await screen.findByRole('button', { name: 'Enviar' })).toBeInTheDocument();
+    expect(await screen.findByText('Avisamos a 3 vecinos', { exact: false })).toBeInTheDocument();
+    expect(posts(llamadas)).toHaveLength(1);
   });
 
   it('la confirmación dice que los bomberos y la policía no reciben el aviso', async () => {
@@ -132,9 +145,9 @@ describe('US-01: reportar con 3 toques', () => {
     await usuario.click(screen.getByRole('radio', { name: 'Baja' }));
     await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
 
-    const confirmacion = await screen.findByRole('region', { name: 'Avisamos a tus vecinos' });
+    const confirmacion = await screen.findByRole('region', { name: 'Tu aviso ayuda a quienes están cerca.' });
     expect(
-      within(confirmacion).getByText('Los bomberos y la policía no reciben este aviso: si es grave, llama al 123.'),
+      within(confirmacion).getByText(/Los bomberos y la policía no reciben este aviso: si es grave, llama al 123\./),
     ).toBeInTheDocument();
   });
 });
@@ -161,7 +174,7 @@ describe('US-02: la ubicación sale del GPS', () => {
     const llamadas = abrirReporte();
     const usuario = userEvent.setup();
 
-    expect(await screen.findByText('Tu ubicación no es precisa (80 m)')).toBeInTheDocument();
+    expect(await screen.findByText('Ubicación aproximada · precisión 80 m', { exact: false })).toBeInTheDocument();
     expect(screen.getByRole('application', { name: 'Mapa para marcar dónde pasó' })).toHaveAttribute('data-centro', '4.6,-74.08');
     await elegirYEnviar(usuario);
     expect(posts(llamadas)).toHaveLength(0);
@@ -188,8 +201,8 @@ describe('US-02: la ubicación sale del GPS', () => {
     const llamadas = abrirReporte();
     const usuario = userEvent.setup();
 
-    expect(await screen.findByText('No tenemos tu ubicación')).toBeInTheDocument();
-    expect(screen.getByText(/El reporte será menos preciso/)).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos detectar tu ubicación')).toBeInTheDocument();
+    expect(screen.getByText(/Tu reporte será menos preciso/)).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Mover el mapa y usar el punto' }));
     await elegirYEnviar(usuario);
 
