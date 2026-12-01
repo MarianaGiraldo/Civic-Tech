@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-export const SUSCRIPCION_PUSH = { endpoint: 'https://push.ejemplo/abc', keys: { p256dh: 'p256', auth: 'aut' } };
+export const SUSCRIPCION_PUSH = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p256', auth: 'aut' } };
 
 /** Falsos de Notification, PushManager y serviceWorker (seam 3 del #1). */
 export function usarPushFalso({ permiso = 'granted' } = {}) {
