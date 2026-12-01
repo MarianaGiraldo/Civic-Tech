@@ -1,6 +1,7 @@
 /** "a 120 m" o "a 1,2 km". */
 export function textoDistancia(metros) {
-  if (metros < 1000) return `a ${Math.round(metros / 10) * 10 || Math.round(metros)} m`;
+  const redondeado = metros < 10 ? Math.round(metros) : Math.round(metros / 10) * 10;
+  if (redondeado < 1000) return `a ${redondeado} m`;
   return `a ${(metros / 1000).toLocaleString('es-CO', { maximumFractionDigits: 1 })} km`;
 }
 
