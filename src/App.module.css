@@ -33,3 +33,21 @@
 .error p {
   margin: 0;
 }
+
+.enlace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: var(--espacio-24);
+  border: 1px solid var(--borde-accion);
+  border-radius: var(--radio-control);
+  color: var(--texto-accion);
+  font: var(--tipo-cuerpo-fuerte);
+  text-decoration: none;
+}
+
+.enlace:focus-visible {
+  outline: 2px solid var(--borde-foco);
+  outline-offset: 2px;
+}

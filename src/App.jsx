@@ -44,6 +44,10 @@ export function App() {
             </ul>
           </>
         )}
+        {/* Provisional (#3): en iPhone la app instalada abre en "/" y no tiene barra de direcciones. */}
+        <a className={styles.enlace} href="/prueba-push">
+          Probar notificaciones
+        </a>
       </main>
     </>
   );
