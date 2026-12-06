@@ -61,7 +61,7 @@ export function ReportPage() {
     const reintentos = envio.estado === 'sin-conexion' ? (envio.reintentos ?? 0) + 1 : 0;
     const desdeSinConexion = envio.estado === 'sin-conexion';
     if (!enLinea) return setEnvio({ estado: 'sin-conexion', reintentos });
-    setEnvio({ estado: 'enviando', desdeSinConexion, reintentos });
+    setEnvio({ estado: 'enviando', desdeSinConexion, reintentos, mensaje: envio.mensaje });
     try {
       const resultado = await enviarReporte({
         categoria_id: formulario.categoriaId,
@@ -169,7 +169,7 @@ export function ReportPage() {
               Espera un momento: todavía estamos buscando tu ubicación.
             </p>
           )}
-          {envio.estado === 'error' && (
+          {(envio.estado === 'error' || (envio.estado === 'enviando' && envio.mensaje)) && (
             <Notice variant="peligro" role="alert">
               <p>{envio.mensaje}</p>
             </Notice>

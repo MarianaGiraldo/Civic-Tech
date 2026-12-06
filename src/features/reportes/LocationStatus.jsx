@@ -1,4 +1,5 @@
 // Ubicación del reporte (US-02): pantalla 19 (GPS impreciso) y 13 (sin GPS) como estados.
+import { useRef } from 'react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { Notice } from '../../components/ui/Notice.jsx';
@@ -15,6 +16,8 @@ export const CENTRO_POR_DEFECTO = { lat: 4.5981, lon: -74.0758 };
  * mapa (o null). `onMarcar(punto)` lo guarda y `onCambiar()` vuelve a abrir el mapa.
  */
 export function LocationStatus({ gps, marcado, onMarcar, onCambiar, error }) {
+  // Si el mapa ya estaba abierto, "reintentar" no lo cierra mientras busca: así no parpadea ni pierde el encuadre.
+  const mapaAbierto = useRef(false);
   if (marcado) {
     return (
       <div className={styles.bloque}>
@@ -28,7 +31,7 @@ export function LocationStatus({ gps, marcado, onMarcar, onCambiar, error }) {
     );
   }
 
-  if (gps.estado === 'buscando') {
+  if (gps.estado === 'buscando' && !mapaAbierto.current) {
     return (
       <p className={styles.estado} role="status">
         <Icon name="ubicacion" /> Buscando tu ubicación…
@@ -44,6 +47,7 @@ export function LocationStatus({ gps, marcado, onMarcar, onCambiar, error }) {
     );
   }
 
+  mapaAbierto.current = true;
   const impreciso = gps.estado === 'listo';
   return (
     <div className={styles.bloque}>
@@ -66,8 +70,8 @@ export function LocationStatus({ gps, marcado, onMarcar, onCambiar, error }) {
             <p>Activa el GPS y permite la ubicación en tu navegador.</p>
             <p>Si no puedes, marca en el mapa dónde pasó. Tu reporte será menos preciso.</p>
             {gps.reintentar && (
-              <Button variant="secundario" onClick={gps.reintentar}>
-                Activé el GPS, reintentar
+              <Button variant="secundario" onClick={gps.reintentar} disabled={gps.estado === 'buscando'}>
+                {gps.estado === 'buscando' ? 'Buscando tu ubicación…' : 'Activé el GPS, reintentar'}
               </Button>
             )}
           </>
