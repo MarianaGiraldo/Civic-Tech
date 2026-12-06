@@ -11,16 +11,19 @@ export function pushDisponible() {
  * `suscribir()` pide el permiso de notificaciones, suscribe el dispositivo con la llave VAPID
  * y devuelve `PushSubscription.toJSON()` ({ endpoint, keys: { p256dh, auth } }).
  * Si la persona niega el permiso devuelve null y `estado` queda en 'negado'.
+ * `pidiendo` es aparte de `estado`: mientras se espera, `estado` conserva el último valor estable
+ * ('inicial', 'negado', 'error'...) para que la pantalla no cambie de vista al reintentar.
  */
 export function usePushSubscription() {
   const [estado, setEstado] = useState(() => estadoInicial());
+  const [pidiendo, setPidiendo] = useState(false);
 
   const suscribir = useCallback(async () => {
     if (!pushDisponible()) {
       setEstado('no-disponible');
       return null;
     }
-    setEstado('pidiendo');
+    setPidiendo(true);
     try {
       const permiso = await Notification.requestPermission();
       if (permiso !== 'granted') {
@@ -40,10 +43,12 @@ export function usePushSubscription() {
     } catch (error) {
       setEstado('error');
       throw error;
+    } finally {
+      setPidiendo(false);
     }
   }, []);
 
-  return { estado, suscribir };
+  return { estado, pidiendo, suscribir };
 }
 
 function estadoInicial() {
