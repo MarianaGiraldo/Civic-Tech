@@ -30,6 +30,48 @@
   font: var(--tipo-titulo-2);
 }
 
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-8) var(--espacio-12);
+}
+
+.actualizar {
+  padding-block: var(--espacio-8);
+}
+
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation: none;
+  }
+}
+
+/* Vacío no ocupa espacio: se descuenta el hueco de la cuadrícula. */
+.estadoLista:empty {
+  margin-top: calc(-1 * var(--espacio-16));
+}
+
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .panel p {
   margin: 0;
 }

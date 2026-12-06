@@ -1,4 +1,6 @@
 // Inicio (pantalla 05, D1 en escritorio). US-17: eventos activos cerca, en mapa y lista.
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
 import { FloatingButton } from '../components/ui/FloatingButton.jsx';
 import { Notice } from '../components/ui/Notice.jsx';
@@ -27,14 +29,43 @@ function tituloLista(cantidad) {
   return cantidad === 1 ? '1 evento cerca de ti' : `${cantidad} eventos cerca de ti`;
 }
 
+/** Texto del aviso de error: distingue servidor de falta de conexión y dice si se conservan datos. */
+export function textoErrorEventos(tipo, hayDatos) {
+  if (tipo === 'sin-conexion') {
+    return hayDatos ? 'No hay conexión. Te mostramos lo último que tenemos.' : 'No pudimos cargar los eventos. Revisa tu conexión.';
+  }
+  return hayDatos
+    ? 'No pudimos actualizar: el servidor no respondió bien. Te mostramos lo último que tenemos.'
+    : 'No pudimos cargar los eventos. El servidor no respondió bien, intenta de nuevo en un momento.';
+}
+
+/** "Actualizado hace un momento" durante el primer minuto; después, la hora. */
+export function textoActualizado(fecha, ahora) {
+  if (ahora - fecha.getTime() < 60_000) return 'Actualizado hace un momento';
+  return `Actualizado a las ${fecha.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 export function HomePage() {
   const gps = useGeolocation();
   const sinGps = gps.estado === 'negado' || gps.estado === 'no-disponible';
   const centro = gps.estado === 'listo' ? gps.posicion : sinGps ? CENTRO_POR_DEFECTO : null;
   const ubicado = gps.estado === 'listo';
   const radio = radioEfectivo(RADIO_INICIO_M, ubicado ? gps.posicion.precision : 0);
-  const { cargando, eventos, error } = useNearbyEvents(centro, radio);
-  const abrir = (id) => navegar(`/eventos/${id}`);
+  const { cargando, actualizando, eventos, error, tipoError, actualizadoEn, refrescar } = useNearbyEvents(centro, radio);
+  const [anuncio, setAnuncio] = useState('');
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const actualizar = async () => {
+    setAnuncio('');
+    const resultado = await refrescar();
+    setAnuncio(resultado === 'ok' ? 'Lista actualizada' : '');
+    setAhora(Date.now());
+  };
+  // Estable: si cambiara en cada render, el mapa redibujaría los marcadores y cerraría el popup de un grupo.
+  const abrir = useCallback((id) => navegar(`/eventos/${id}`), []);
 
   return (
     <div className={layout.pagina}>
@@ -51,7 +82,22 @@ export function HomePage() {
           {centro && <EventMap center={centro} eventos={eventos} radio={ubicado ? radio : undefined} miUbicacion={ubicado} onOpen={abrir} />}
         </div>
         <main className={layout.panel}>
-          <h2 className={layout.titulo}>{tituloLista(!centro || cargando ? null : eventos.length)}</h2>
+          <div className={layout.encabezado}>
+            <h2 className={layout.titulo}>{tituloLista(!centro || cargando ? null : eventos.length)}</h2>
+            {centro && !cargando && (
+              <Button
+                variant="secundario"
+                className={layout.actualizar}
+                icon={<Icon name="refrescar" className={actualizando ? layout.girando : undefined} />}
+                disabled={actualizando}
+                aria-busy={actualizando}
+                onClick={actualizar}
+              >
+                {actualizando ? 'Actualizando…' : 'Actualizar'}
+              </Button>
+            )}
+          </div>
+          {actualizadoEn && !error && <p className={layout.ayuda}>{textoActualizado(actualizadoEn, ahora)}</p>}
           {centro && !cargando && eventos.length > 1 && (
             <>
               <p className={`${layout.ayuda} ${layout.soloCelular}`}>Desliza para ver los demás</p>
@@ -68,11 +114,15 @@ export function HomePage() {
               <p>No tenemos tu ubicación: te mostramos el centro de Bogotá. Activa la ubicación para ver lo que pasa cerca.</p>
             </Notice>
           )}
-          {error && (
-            <Notice variant="peligro" role="alert">
-              <p>No pudimos cargar los eventos. Revisa tu conexión.</p>
-            </Notice>
-          )}
+          {/* Siempre montado para que los lectores de pantalla anuncien lo que aparezca dentro. */}
+          <div role="status" aria-live="polite" aria-atomic="true" className={layout.estadoLista}>
+            {anuncio && <p className={layout.soloLector}>{anuncio}</p>}
+            {error && (
+              <Notice variant="peligro">
+                <p>{textoErrorEventos(tipoError, actualizadoEn != null)}</p>
+              </Notice>
+            )}
+          </div>
           {!centro || cargando ? <p role="status">Buscando eventos cerca…</p> : <EventList eventos={eventos} onOpen={abrir} />}
         </main>
       </div>
