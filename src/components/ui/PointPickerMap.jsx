@@ -12,7 +12,15 @@ export function PointPickerMap({ center, zoom = 17, label, confirmText = 'Usar e
   const mapa = useRef(null);
 
   useEffect(() => {
-    mapa.current = L.map(contenedor.current, { zoomControl: true, attributionControl: true }).setView(
+    // Sin animaciones de zoom si el sistema pide reducir movimiento.
+    const animar = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    mapa.current = L.map(contenedor.current, {
+      zoomControl: true,
+      attributionControl: true,
+      zoomAnimation: animar,
+      fadeAnimation: animar,
+      markerZoomAnimation: animar,
+    }).setView(
       [center.lat, center.lon],
       zoom,
     );
