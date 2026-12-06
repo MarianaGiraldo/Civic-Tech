@@ -162,6 +162,22 @@ describe('US-01: reportar con 3 toques', () => {
     expect(posts(llamadas)).toHaveLength(1);
   });
 
+  it('Reintentar envío sin señal se queda en la pantalla 15 y avisa que sigue sin conexión', async () => {
+    usarGpsFalso();
+    abrirReporte();
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('radio', { name: 'Seguridad' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Baja' }));
+    act(() => ponerConexion(false));
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    await usuario.click(screen.getByRole('button', { name: 'Reintentar envío' }));
+
+    expect(screen.getByRole('heading', { name: 'Tu reporte no se ha enviado' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Seguridad' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Seguimos sin conexión');
+  });
+
   it('la confirmación dice que los bomberos y la policía no reciben el aviso', async () => {
     usarGpsFalso();
     abrirReporte();

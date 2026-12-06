@@ -57,8 +57,11 @@ export function ReportPage() {
     setFaltaUbicacion(!ubicacion);
     if (!completo || !ubicacion) return;
     // Pantalla 15: sin conexión no se intenta. No hay cola (US-14 está fuera del MVP).
-    if (!enLinea) return setEnvio({ estado: 'sin-conexion' });
-    setEnvio({ estado: 'enviando' });
+    // Al reintentar desde la pantalla 15 se conserva esa pantalla mientras se envía: si no, parpadea el formulario.
+    const reintentos = envio.estado === 'sin-conexion' ? (envio.reintentos ?? 0) + 1 : 0;
+    const desdeSinConexion = envio.estado === 'sin-conexion';
+    if (!enLinea) return setEnvio({ estado: 'sin-conexion', reintentos });
+    setEnvio({ estado: 'enviando', desdeSinConexion, reintentos, mensaje: envio.mensaje });
     try {
       const resultado = await enviarReporte({
         categoria_id: formulario.categoriaId,
@@ -68,7 +71,7 @@ export function ReportPage() {
       setEnvio({ estado: 'enviado', resultado });
     } catch (error) {
       // Un fallo de red no trae código HTTP: es la misma pantalla 15.
-      if (error.status === undefined) return setEnvio({ estado: 'sin-conexion' });
+      if (error.status === undefined) return setEnvio({ estado: 'sin-conexion', reintentos });
       setEnvio({
         estado: 'error',
         mensaje: ERRORES_DEL_SERVIDOR[error.status] ?? 'No pudimos enviar el reporte. Inténtalo de nuevo.',
@@ -78,31 +81,44 @@ export function ReportPage() {
 
   const volver = () => navegar('/');
 
-  if (envio.estado === 'sin-conexion') {
+  const enviandoDesdeSinConexion = envio.estado === 'enviando' && envio.desdeSinConexion;
+  if (envio.estado === 'sin-conexion' || enviandoDesdeSinConexion) {
     // Pantalla 15. La selección sigue en memoria mientras la persona no salga de la página.
     return (
       <>
         <TopBar title="Sin conexión" onBack={() => setEnvio({ estado: 'editando' })} />
-        <main className={styles.contenido}>
-          <span className={styles.iconoGrande}>
-            <Icon name="sin-conexion" size={32} />
-          </span>
-          <h2 className={styles.titulo} role="alert">
-            Tu reporte no se ha enviado
-          </h2>
-          <p>Revisa tus datos o el wifi. Conservamos tu selección mientras sigues aquí; no hemos avisado a nadie.</p>
-          <Notice variant="peligro" icon="telefono">
+        <main className={`${styles.contenido} ${styles.pantalla}`}>
+          {/* El contenedor anuncia el error al aparecer; el título sigue siendo un encabezado. */}
+          <div role="alert" className={styles.mensaje}>
+            <span className={styles.iconoGrande}>
+              <Icon name="sin-conexion" size={32} />
+            </span>
+            <h2 className={styles.titulo}>Tu reporte no se ha enviado</h2>
+            <p>Revisa tus datos o el wifi. Conservamos tu selección mientras sigues aquí; no hemos avisado a nadie.</p>
+          </div>
+          {/* Sin esto, reintentar sin señal parece que no hizo nada. */}
+          <p role="status" className={styles.estadoReintento}>
+            {enviandoDesdeSinConexion
+              ? 'Enviando…'
+              : envio.reintentos > 0
+                ? 'Seguimos sin conexión. Inténtalo de nuevo cuando vuelva la señal.'
+                : ''}
+          </p>
+          <div className={styles.acciones}>
+            <Button block onClick={() => enviar()} disabled={enviandoDesdeSinConexion}>
+              Reintentar envío
+            </Button>
+            <Button block variant="secundario" onClick={() => setEnvio({ estado: 'editando' })}>
+              Volver al reporte
+            </Button>
+          </div>
+          {/* Antes había un aviso rojo que repetía este botón; queda solo la frase del Figma junto al botón. */}
+          <div className={styles.emergencia}>
             <p>Si hay una emergencia, llama al 123.</p>
-          </Notice>
-          <Button block onClick={() => enviar()}>
-            Reintentar envío
-          </Button>
-          <Button block variant="secundario" onClick={() => setEnvio({ estado: 'editando' })}>
-            Volver al reporte
-          </Button>
-          <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
-            Llamar al 123
-          </Button>
+            <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
+              Llamar al 123
+            </Button>
+          </div>
         </main>
       </>
     );
@@ -153,7 +169,7 @@ export function ReportPage() {
               Espera un momento: todavía estamos buscando tu ubicación.
             </p>
           )}
-          {envio.estado === 'error' && (
+          {(envio.estado === 'error' || (envio.estado === 'enviando' && envio.mensaje)) && (
             <Notice variant="peligro" role="alert">
               <p>{envio.mensaje}</p>
             </Notice>
