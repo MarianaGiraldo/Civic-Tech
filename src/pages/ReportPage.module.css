@@ -1,0 +1,26 @@
+/* Mobile first. ReportPage no tiene diseño de escritorio en el MVP: desde 1024 px es la misma columna, centrada. */
+.contenido {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-16);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-24);
+}
+
+.aviso {
+  margin: 0;
+  color: var(--peligro-fuerte);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.iconoGrande {
+  color: var(--texto-secundario);
+}
