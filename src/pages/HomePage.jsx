@@ -29,7 +29,14 @@ export function HomePage() {
 
   return (
     <div className={layout.pagina}>
-      <TopBar title="Civic Tech" />
+      <TopBar
+        title="Civic Tech"
+        actions={
+          <button type="button" className={layout.accion} aria-label="Mis alertas" onClick={() => navegar('/mis-alertas')}>
+            <Icon name="campana" />
+          </button>
+        }
+      />
       <div className={layout.cuerpo}>
         <div className={layout.mapa}>
           {centro && <EventMap center={centro} eventos={eventos} radio={RADIO_INICIO_M} onOpen={abrir} />}
