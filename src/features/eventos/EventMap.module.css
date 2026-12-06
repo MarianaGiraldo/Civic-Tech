@@ -54,14 +54,55 @@
 
 .insignia {
   position: absolute;
-  right: -8px;
-  bottom: -8px;
+  right: -10px;
+  bottom: -10px;
   display: flex;
-  padding: 1px;
-  border-radius: var(--radio-completo);
+  /* Ícono suelto: contorno blanco para que se lea sobre el mapa y sobre el marcador. */
+  filter: drop-shadow(0 0 1px var(--fondo-base)) drop-shadow(0 0 1px var(--fondo-base)) drop-shadow(0 0 2px var(--fondo-base));
+}
+
+.insignia svg {
+  stroke-width: 3;
+}
+
+.BAJA .insignia {
+  color: var(--gravedad-baja);
+}
+
+.MEDIA .insignia {
+  color: var(--gravedad-media);
+}
+
+.ALTA .insignia {
+  color: var(--gravedad-alta);
+}
+
+.recentrar {
+  border: 2px solid var(--borde-control);
+  background: var(--fondo-base);
+}
+
+.recentrarBoton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
   background: var(--fondo-base);
   color: var(--texto-principal);
-  box-shadow: 0 0 0 1px var(--borde-control);
+  cursor: pointer;
+}
+
+.recentrarBoton:disabled {
+  color: var(--texto-deshabilitado);
+  cursor: default;
+}
+
+.recentrarBoton:focus-visible {
+  outline: 3px solid var(--borde-foco);
+  outline-offset: -3px;
 }
 
 .yo {

@@ -9,6 +9,8 @@ import styles from './EventMap.module.css';
 
 /** Eventos a esta distancia o menos (m) comparten un solo marcador. */
 export const DISTANCIA_AGRUPAR_M = 25;
+/** Zoom con el que se abre el mapa y al que vuelve el botón de recentrar. */
+const ZOOM_INICIAL = 15;
 const ORDEN = { BAJA: 1, MEDIA: 2, ALTA: 3 };
 
 /** Junta los eventos que están en el mismo punto (o a pocos metros) en un solo grupo. */
@@ -39,7 +41,7 @@ function marcadorDeEvento(grupo, selectedId) {
     titulo,
     icon: L.divIcon({
       className: `${styles.marcador} ${styles[grupo.gravedad]} ${unico ? '' : styles.grupo} ${seleccionado ? styles.seleccionado : ''}`,
-      html: `${centro}<span class="${styles.insignia}">${svg(g.icono, 16)}</span>`,
+      html: `${centro}<span class="${styles.insignia}">${svg(g.icono, 20)}</span>`,
       iconSize: [44, 44],
       iconAnchor: [22, 22],
     }),
@@ -81,7 +83,7 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
   const capa = useRef(null);
 
   useEffect(() => {
-    mapa.current = L.map(contenedor.current).setView([center.lat, center.lon], 15);
+    mapa.current = L.map(contenedor.current).setView([center.lat, center.lon], ZOOM_INICIAL);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -102,7 +104,8 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
     }
     for (const grupo of agruparEventos(eventos)) {
       const { titulo, icon } = marcadorDeEvento(grupo, selectedId);
-      const marcador = L.marker([grupo.lat, grupo.lon], { title: titulo, alt: titulo, keyboard: true, icon });
+      // Los eventos van por encima del punto de tu ubicación para que el contador siempre se lea.
+      const marcador = L.marker([grupo.lat, grupo.lon], { title: titulo, alt: titulo, keyboard: true, icon, zIndexOffset: 1000 });
       if (grupo.eventos.length === 1) {
         if (onOpen) marcador.on('click', () => onOpen(grupo.eventos[0].id));
       } else {
@@ -112,12 +115,12 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
       }
       marcador.addTo(capa.current);
     }
-    // Tu ubicación va encima de todo y no bloquea los toques sobre los eventos.
+    // Tu ubicación va debajo de los eventos y no bloquea los toques sobre ellos.
     if (miUbicacion) {
       L.marker([center.lat, center.lon], {
         interactive: false,
         keyboard: false,
-        zIndexOffset: 1000,
+        zIndexOffset: 0,
         icon: L.divIcon({
           className: styles.yo,
           html: `<span role="img" aria-label="Tu ubicación" class="${styles.yoPunto}"></span>`,
@@ -127,6 +130,39 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
       }).addTo(capa.current);
     }
   }, [eventos, radio, miUbicacion, selectedId, center.lat, center.lon, onOpen]);
+
+  // Botón "Volver a mi ubicación" junto a los controles de zoom. Solo con ubicación real; se
+  // deshabilita mientras el mapa ya está centrado en ella.
+  useEffect(() => {
+    if (!miUbicacion) return undefined;
+    const mapaActual = mapa.current;
+    const Recentrar = L.Control.extend({
+      onAdd() {
+        const barra = L.DomUtil.create('div', `leaflet-bar ${styles.recentrar}`);
+        const boton = L.DomUtil.create('button', styles.recentrarBoton, barra);
+        boton.type = 'button';
+        boton.setAttribute('aria-label', 'Volver a mi ubicación');
+        boton.title = 'Volver a mi ubicación';
+        boton.innerHTML = svg('objetivo', 24);
+        L.DomEvent.disableClickPropagation(barra);
+        const actualizar = () => {
+          const centrado = mapaActual.getCenter().distanceTo([center.lat, center.lon]) < 3 && mapaActual.getZoom() === ZOOM_INICIAL;
+          boton.disabled = centrado;
+        };
+        L.DomEvent.on(boton, 'click', () => mapaActual.setView([center.lat, center.lon], ZOOM_INICIAL));
+        mapaActual.on('moveend zoomend', actualizar);
+        barra._limpiar = () => mapaActual.off('moveend zoomend', actualizar);
+        actualizar();
+        return barra;
+      },
+      onRemove(m) {
+        this.getContainer()._limpiar?.();
+        return m;
+      },
+    });
+    const control = new Recentrar({ position: 'topleft' }).addTo(mapaActual);
+    return () => control.remove();
+  }, [miUbicacion, center.lat, center.lon]);
 
   return (
     <div className={styles.contenedor}>

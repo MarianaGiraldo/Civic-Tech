@@ -1,5 +1,5 @@
 // US-17: el mapa del inicio muestra tu ubicación, marcadores reconocibles y agrupa eventos superpuestos.
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/App.jsx';
 import { agruparEventos } from '../../src/features/eventos/EventMap.jsx';
@@ -77,5 +77,52 @@ describe('HomePage: mapa', () => {
 
     fireEvent.click(lista.getByRole('button', { name: 'Seguridad, gravedad alta' }));
     expect(window.location.pathname).toBe('/eventos/e3');
+  });
+
+  it('un grupo en tu ubicación queda por encima del punto azul para que se lea el contador', async () => {
+    conConsentimientoAceptado();
+    usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 10 });
+    usarApiFalsa({ 'GET /eventos': () => [INCENDIO, SEGURIDAD] });
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    const grupo = await screen.findByTitle(/2 eventos aquí/);
+    const yo = screen.getByRole('img', { name: 'Tu ubicación' }).closest('.leaflet-marker-icon');
+    expect(Number(grupo.style.zIndex)).toBeGreaterThan(Number(yo.style.zIndex));
+  });
+
+  it('la insignia de gravedad es un ícono suelto, sin contenedor circular propio', async () => {
+    abrir([INCENDIO]);
+    const marcador = await screen.findByTitle('Incendio, gravedad media');
+    const insignia = marcador.querySelector('.insignia');
+    expect(insignia.children).toHaveLength(1);
+    expect(insignia.firstElementChild.tagName.toLowerCase()).toBe('svg');
+  });
+});
+
+describe('HomePage: botón para volver a mi ubicación', () => {
+  it('está junto al zoom, con nombre accesible, y deshabilitado mientras el mapa está centrado', async () => {
+    abrir([]);
+    const boton = await screen.findByRole('button', { name: 'Volver a mi ubicación' });
+    expect(boton).toBeDisabled();
+    expect(boton.closest('.leaflet-control-container')).not.toBeNull();
+  });
+
+  it('se habilita al alejar el zoom y vuelve a deshabilitarse al recentrar', async () => {
+    abrir([]);
+    const boton = await screen.findByRole('button', { name: 'Volver a mi ubicación' });
+    fireEvent.click(document.querySelector('.leaflet-control-zoom-out'));
+    await waitFor(() => expect(boton).toBeEnabled());
+    fireEvent.click(boton);
+    await waitFor(() => expect(boton).toBeDisabled());
+  });
+
+  it('no aparece sin ubicación real (GPS negado)', async () => {
+    conConsentimientoAceptado();
+    usarGpsFalso({ error: 1 });
+    usarApiFalsa({ 'GET /eventos': () => [] });
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    await screen.findByRole('heading', { name: /cerca de ti/ });
+    expect(screen.queryByRole('button', { name: 'Volver a mi ubicación' })).toBeNull();
   });
 });
