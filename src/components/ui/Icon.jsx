@@ -11,6 +11,7 @@ const TRAZOS = {
   'gravedad-media': 'M12 3 2 20h20L12 3Zm0 6v5m0 3h.01',
   'gravedad-alta': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 5v6m0 4h.01',
   ubicacion: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  objetivo: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v3m0 14v3M2 12h3m14 0h3',
   check: 'm5 12.5 4.5 4.5L19 7.5',
   cerrar: 'M6 6l12 12M18 6 6 18',
   atras: 'M15 5l-7 7 7 7',

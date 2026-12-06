@@ -26,7 +26,7 @@ export default defineConfig({
           name: 'componentes',
           environment: 'jsdom',
           include: ['tests/componentes/**/*.test.{js,jsx}'],
-          setupFiles: ['tests/setup/componentes.js'],
+          setupFiles: ['tests/setup/componentes.jsx'],
           css: { modules: { classNameStrategy: 'non-scoped' } },
         },
       },

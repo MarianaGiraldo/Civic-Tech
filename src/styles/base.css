@@ -17,6 +17,23 @@ body {
   outline-offset: 2px;
 }
 
+/* Controles de Leaflet: RNF-10 pide texto de 16 px o más y áreas táctiles de 48 px. */
+.leaflet-container {
+  font: var(--tipo-cuerpo-regular);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  font: var(--tipo-cuerpo-regular);
+}
+
+.leaflet-touch .leaflet-bar a,
+.leaflet-bar a {
+  width: var(--tamano-area-tactil);
+  height: var(--tamano-area-tactil);
+  line-height: var(--tamano-area-tactil);
+  font-size: 1.5rem;
+}
+
 /* Respeta "reducir movimiento" del sistema (RNF-10). */
 @media (prefers-reduced-motion: reduce) {
   *,
