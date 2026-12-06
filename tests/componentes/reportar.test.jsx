@@ -310,3 +310,17 @@ describe('US-15: aviso del 123', () => {
     expect(posts(llamadas)[0].cuerpo).toMatchObject({ categoria_id: 5, gravedad: 'ALTA' });
   });
 });
+
+describe('US-04: confirmación del caso sumado (pantalla 08)', () => {
+  it('si el reporte se sumó lo dice, con el contador de vecinos', async () => {
+    usarGpsFalso();
+    abrirReporte({ 'POST /reportes': () => [201, { evento_id: 'e9', sumado: true, vecinos_avisados: 0, contador: 3 }] });
+
+    await elegirYEnviar(userEvent.setup());
+
+    const confirmacion = await screen.findByRole('region', { name: 'Un incidente, una sola alerta.' });
+    expect(within(confirmacion).getByText(/Ya van 3 vecinos y no enviamos otra alerta/)).toBeInTheDocument();
+    expect(within(confirmacion).getByText('Ya lo habían reportado')).toBeInTheDocument();
+    expect(screen.queryByText(/Avisamos a/)).not.toBeInTheDocument();
+  });
+});
