@@ -1,0 +1,54 @@
+/* Mobile first. ReportPage no tiene diseño de escritorio en el MVP: desde 1024 px es la misma columna, centrada. */
+.contenido {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-16);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-24);
+}
+
+.aviso {
+  margin: 0;
+  color: var(--peligro-fuerte);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.iconoGrande {
+  color: var(--texto-secundario);
+}
+
+/* Pantalla 15 (sin conexión): 24 px entre bloques y 12 px entre botones. */
+.pantalla {
+  display: grid;
+  gap: var(--espacio-24);
+}
+
+.mensaje,
+.emergencia {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.mensaje p,
+.emergencia p {
+  margin: 0;
+}
+
+.acciones {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.estadoReintento {
+  margin: 0;
+  min-height: 1.5rem;
+  font: var(--tipo-cuerpo-fuerte);
+}

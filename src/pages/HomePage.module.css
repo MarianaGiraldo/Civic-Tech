@@ -1,4 +1,6 @@
 .contenido {
+  display: grid;
+  gap: var(--espacio-24);
   max-width: 480px;
   margin: 0 auto;
   padding: var(--espacio-16);
@@ -11,17 +13,13 @@
 
 .lista {
   display: grid;
-  gap: var(--espacio-8);
+  gap: var(--espacio-4);
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding-left: var(--espacio-24);
 }
 
 .categoria {
-  padding: var(--espacio-12) var(--espacio-16);
-  border: 1px solid var(--borde-sutil);
-  border-radius: var(--radio-tarjeta);
-  background: var(--fondo-superficie);
+  color: var(--texto-secundario);
 }
 
 .error {

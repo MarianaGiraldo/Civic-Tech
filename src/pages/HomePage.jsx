@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { obtenerCategorias } from '../api/categorias.js';
 import { Button } from '../components/ui/Button.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
+import { navegar } from '../hooks/useRuta.js';
 import styles from './HomePage.module.css';
 
 export function HomePage() {
@@ -24,6 +25,9 @@ export function HomePage() {
     <>
       <TopBar title="Civic Tech" />
       <main className={styles.contenido}>
+        <Button block onClick={() => navegar('/reportar')}>
+          Reportar un incidente
+        </Button>
         {estado.tipo === 'cargando' && <p role="status">Cargando…</p>}
         {estado.tipo === 'error' && (
           <div role="alert" className={styles.error}>
@@ -32,7 +36,8 @@ export function HomePage() {
           </div>
         )}
         {estado.tipo === 'listo' && (
-          <>
+          <section>
+            {/* Lista informativa, no se puede tocar: sin aspecto de tarjeta ni de botón. */}
             <h2 className={styles.subtitulo}>Categorías</h2>
             <ul className={styles.lista}>
               {estado.categorias.map((categoria) => (
@@ -41,7 +46,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-          </>
+          </section>
         )}
       </main>
     </>
