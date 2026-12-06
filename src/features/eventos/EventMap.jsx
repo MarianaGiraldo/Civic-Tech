@@ -49,7 +49,7 @@ function marcadorDeEvento(grupo, selectedId, sobreUsuario) {
       html: `${centro}<span class="${styles.insignia}">${svg(g.icono, 20)}</span>`,
       iconSize: [44, 44],
       // Si el grupo está donde estás, se dibuja encima del punto para que ambos se vean.
-      iconAnchor: sobreUsuario ? [22, 52] : [22, 22],
+      iconAnchor: sobreUsuario ? [22, 60] : [22, 22],
     }),
   };
 }

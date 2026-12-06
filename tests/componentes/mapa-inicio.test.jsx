@@ -90,8 +90,29 @@ describe('HomePage: mapa', () => {
     const yo = screen.getByRole('img', { name: 'Tu ubicación' }).closest('.leaflet-marker-icon');
     expect(Number(grupo.style.zIndex)).toBeGreaterThan(Number(yo.style.zIndex));
     // y se dibuja desplazado hacia arriba para no tapar el punto de tu ubicación
-    expect(grupo.style.marginTop).toBe('-52px');
+    expect(grupo.style.marginTop).toBe('-60px');
     expect(yo.style.marginTop).toBe('-8px');
+  });
+
+  it('el punto azul pintado no queda dentro del rectángulo del grupo que está en tu ubicación', async () => {
+    conConsentimientoAceptado();
+    usarGpsFalso({ lat: 4.6, lon: -74.08, precision: 10 });
+    usarApiFalsa({ 'GET /eventos': () => [INCENDIO, ACCIDENTE, SEGURIDAD] });
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    const grupo = await screen.findByTitle(/3 eventos aquí/);
+    const yo = screen.getByRole('img', { name: 'Tu ubicación' }).closest('.leaflet-marker-icon');
+    // Posición pintada: traslación de Leaflet más el margen del ancla; tamaño del ícono.
+    const rect = (el) => ({
+      x: el._leaflet_pos.x + parseFloat(el.style.marginLeft),
+      y: el._leaflet_pos.y + parseFloat(el.style.marginTop),
+      w: parseFloat(el.style.width),
+      h: parseFloat(el.style.height),
+    });
+    const g = rect(grupo);
+    const p = rect(yo);
+    const seTocan = p.x < g.x + g.w && p.x + p.w > g.x && p.y < g.y + g.h && p.y + p.h > g.y;
+    expect(seTocan).toBe(false);
   });
 
   it('un evento lejos de tu ubicación no se desplaza', async () => {
