@@ -24,6 +24,11 @@ export default async function () {
   await admin.unsafe(`create database ${nombreBase} template template0`);
   // Supabase tiene el esquema extensions en el search_path; aquí lo imitamos.
   await admin.unsafe(`alter database ${nombreBase} set search_path = "$user", public, extensions`);
+  // Roles de la Data API de Supabase, para probar que las migraciones les quitan permisos.
+  // Son del clúster, no de la base: se crean una vez y se dejan.
+  for (const rol of ['anon', 'authenticated']) {
+    await admin.unsafe(`do $$ begin create role ${rol} nologin; exception when duplicate_object then null; end $$`);
+  }
   await admin.end();
 
   const sql = postgres(DATABASE_URL, { onnotice: () => {} });
