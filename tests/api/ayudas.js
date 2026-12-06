@@ -49,9 +49,13 @@ export async function cuerpoReporte(cambios = {}) {
   };
 }
 
-/** Deja la base sin eventos ni reportes para que las pruebas de distancia no se crucen. */
+/**
+ * Deja la base sin eventos, reportes ni suscripciones, para que las pruebas de distancia y de
+ * alertas no se crucen con lo que dejaron otros archivos.
+ */
 export async function limpiarEventos() {
   await db()`delete from notificacion`;
+  await db()`delete from suscripcion_alerta`;
   await db()`delete from confirmacion`;
   await db()`delete from reporte`;
   await db()`delete from evento`;

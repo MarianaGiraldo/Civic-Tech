@@ -1,3 +1,4 @@
+import { avisarVecinos } from '../_lib/alertas.js';
 import { conConsentimiento } from '../_lib/consentimiento.js';
 import { db } from '../_lib/db.js';
 import { json, leerJson } from '../_lib/http.js';
@@ -39,5 +40,15 @@ export const POST = conConsentimiento(async (request, dispositivoId) => {
   if (resultado.categoriaInvalida) return json(422, { error: 'La categoría no existe' });
 
   const { evento_id, sumado, contador } = resultado.registrado;
-  return json(201, { evento_id, sumado, vecinos_avisados: 0, contador });
+  // Una sola alerta por incidente (D20, ADR 0006): solo avisa el reporte que creó el evento.
+  // El reporte ya está guardado; si el envío falla, responde 201 igual.
+  let vecinos_avisados = 0;
+  if (!sumado) {
+    try {
+      vecinos_avisados = await avisarVecinos(evento_id, dispositivoId);
+    } catch (error) {
+      console.error('No se pudieron enviar las alertas', error);
+    }
+  }
+  return json(201, { evento_id, sumado, vecinos_avisados, contador });
 });

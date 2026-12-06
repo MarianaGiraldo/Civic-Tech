@@ -12,6 +12,10 @@ export function usarEnviadorFalso() {
     responderCon(endpoint, status) {
       falso.respuestas.set(endpoint, status);
     },
+    /** El enviador lanza una excepción para este endpoint (un error que web-push no atrapó). */
+    lanzarCon(endpoint) {
+      falso.respuestas.set(endpoint, 'lanzar');
+    },
   };
 
   beforeEach(() => {
@@ -20,6 +24,7 @@ export function usarEnviadorFalso() {
     usarEnviador(async (suscripcion, payload) => {
       falso.llamadas.push({ suscripcion, payload });
       const status = falso.respuestas.get(suscripcion.endpoint) ?? 201;
+      if (status === 'lanzar') throw new Error('Falla inesperada del enviador');
       return { ok: status >= 200 && status < 300, status };
     });
   });
