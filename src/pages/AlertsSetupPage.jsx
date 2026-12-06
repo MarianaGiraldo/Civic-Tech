@@ -112,8 +112,8 @@ export function AlertsSetupPage() {
                 Abre Ajustes del celular → Notificaciones → Civic Tech y permite las alertas. En iPhone, agrega primero la app a
                 inicio.
               </p>
-              <Button variant="secundario" onClick={activarNotificaciones}>
-                Volver a intentar
+              <Button variant="secundario" onClick={activarNotificaciones} disabled={push.pidiendo}>
+                {push.pidiendo ? 'Activando…' : 'Volver a intentar'}
               </Button>
             </Notice>
           ) : enIosSinInstalar || push.estado === 'no-disponible' ? (
@@ -128,16 +128,15 @@ export function AlertsSetupPage() {
               variant="secundario"
               icon={<Icon name="campana" />}
               onClick={activarNotificaciones}
-              disabled={push.estado === 'pidiendo'}
+              disabled={push.pidiendo}
             >
-              Permitir notificaciones
+              {push.pidiendo ? 'Activando…' : 'Permitir notificaciones'}
             </Button>
           )}
-          {push.estado === 'error' && (
-            <p role="alert" className={styles.error}>
-              No pudimos activar las alertas. Inténtalo de nuevo.
-            </p>
-          )}
+          {/* Siempre montado para que el lector de pantalla anuncie el error; no se quita al reintentar. */}
+          <div aria-live="polite" className={styles.avisos}>
+            {push.estado === 'error' && <p className={styles.error}>No pudimos activar las alertas. Inténtalo de nuevo.</p>}
+          </div>
         </section>
 
         <RadiusPicker value={radio} onChange={setRadio} />

@@ -133,6 +133,48 @@ describe('AlertsSetupPage (US-23)', () => {
     expect(window.location.pathname).toBe('/');
   });
 
+  it('al tocar Volver a intentar el aviso de bloqueo no se desmonta: el botón queda deshabilitado con Activando…', async () => {
+    usarGpsFalso();
+    const { requestPermission } = usarPushFalso({ permiso: 'denied' });
+    abrir('/alertas/activar');
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('button', { name: 'Permitir notificaciones' }));
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('Las alertas están bloqueadas');
+
+    let responder;
+    requestPermission.mockImplementationOnce(() => new Promise((r) => (responder = r)));
+    await usuario.click(screen.getByRole('button', { name: 'Volver a intentar' }));
+
+    // Mientras espera, es el mismo nodo (no se desmontó y volvió a aparecer) y el botón no se puede tocar de nuevo.
+    expect(screen.getByRole('alert')).toBe(aviso);
+    expect(screen.getByRole('button', { name: 'Activando…' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Permitir notificaciones' })).not.toBeInTheDocument();
+
+    responder('denied');
+    await screen.findByRole('button', { name: 'Volver a intentar' });
+    expect(screen.getByRole('alert')).toBe(aviso);
+  });
+
+  it('si falla la activación, el mensaje de error sigue en pantalla mientras se reintenta', async () => {
+    usarGpsFalso();
+    const { subscribe } = usarPushFalso();
+    subscribe.mockRejectedValueOnce(new Error('sin red'));
+    abrir('/alertas/activar');
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('button', { name: 'Permitir notificaciones' }));
+    const error = await screen.findByText('No pudimos activar las alertas. Inténtalo de nuevo.');
+
+    let responder;
+    subscribe.mockImplementationOnce(() => new Promise((r) => (responder = r)));
+    await usuario.click(screen.getByRole('button', { name: 'Permitir notificaciones' }));
+
+    expect(screen.getByText('No pudimos activar las alertas. Inténtalo de nuevo.')).toBe(error);
+    expect(screen.getByRole('button', { name: 'Activando…' })).toBeDisabled();
+    responder({ toJSON: () => SUSCRIPCION_PUSH });
+    await screen.findByText('Alertas activadas');
+  });
+
   it('en iPhone fuera de la pantalla de inicio muestra la guía debajo del título y no pide el permiso', async () => {
     simularIphone({ standalone: false });
     usarGpsFalso();

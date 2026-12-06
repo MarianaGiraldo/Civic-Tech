@@ -40,6 +40,10 @@
   color: var(--texto-secundario);
 }
 
+.avisos:empty {
+  display: none;
+}
+
 .error {
   color: var(--peligro-fuerte);
 }

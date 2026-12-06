@@ -15,7 +15,7 @@ const MENSAJES = {
 };
 
 export function PushTestPage() {
-  const { estado, suscribir } = usePushSubscription();
+  const { estado, pidiendo, suscribir } = usePushSubscription();
   const [resultado, setResultado] = useState(null);
 
   async function probar() {
@@ -41,7 +41,7 @@ export function PushTestPage() {
       <TopBar title="Prueba de notificaciones" />
       <main className={styles.contenido}>
         <p>Toca el botón, elige “Permitir” y espera la notificación. Al tocarla, se abre la app.</p>
-        <Button onClick={probar} disabled={estado === 'pidiendo' || estado === 'no-disponible'}>
+        <Button onClick={probar} disabled={pidiendo || estado === 'no-disponible'}>
           Enviar notificación de prueba
         </Button>
         {MENSAJES[estado] && <p role="alert">{MENSAJES[estado]}</p>}
