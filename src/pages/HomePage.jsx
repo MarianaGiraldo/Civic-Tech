@@ -7,7 +7,7 @@ import { Notice } from '../components/ui/Notice.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
 import { EventList } from '../features/eventos/EventList.jsx';
 import { EventMap } from '../features/eventos/EventMap.jsx';
-import { radioEfectivo } from '../features/eventos/radioBusqueda.js';
+import { radioEfectivo, TOPE_EVENTOS } from '../features/eventos/radioBusqueda.js';
 import { useNearbyEvents } from '../features/eventos/useNearbyEvents.js';
 import { CENTRO_POR_DEFECTO } from '../features/reportes/LocationStatus.jsx';
 import { useGeolocation } from '../hooks/useGeolocation.js';
@@ -67,8 +67,17 @@ export function HomePage() {
   // Estable: si cambiara en cada render, el mapa redibujaría los marcadores y cerraría el popup de un grupo.
   const abrir = useCallback((id) => navegar(`/eventos/${id}`), []);
 
+  // Enlace de teclado: salta los marcadores del mapa (uno por Tab) y va a la lista.
+  const saltarALista = (e) => {
+    e.preventDefault();
+    document.getElementById('lista-eventos')?.focus();
+  };
+
   return (
     <div className={layout.pagina}>
+      <a href="#lista-eventos" className={layout.saltar} onClick={saltarALista}>
+        Saltar a la lista
+      </a>
       <TopBar
         title="Civic Tech"
         actions={
@@ -81,7 +90,7 @@ export function HomePage() {
         <div className={layout.mapa}>
           {centro && <EventMap center={centro} eventos={eventos} radio={ubicado ? radio : undefined} miUbicacion={ubicado} onOpen={abrir} />}
         </div>
-        <main className={layout.panel}>
+        <main id="lista-eventos" tabIndex={-1} className={layout.panel}>
           <div className={layout.encabezado}>
             <h2 className={layout.titulo}>{tituloLista(!centro || cargando ? null : eventos.length)}</h2>
             {centro && !cargando && (
@@ -103,6 +112,9 @@ export function HomePage() {
               <p className={`${layout.ayuda} ${layout.soloCelular}`}>Desliza para ver los demás</p>
               <p className={`${layout.ayuda} ${layout.soloEscritorio}`}>Del más cercano al más lejano.</p>
             </>
+          )}
+          {centro && !cargando && eventos.length >= TOPE_EVENTOS && (
+            <p className={layout.ayuda}>Mostramos los {TOPE_EVENTOS} eventos más cercanos.</p>
           )}
           {ubicado && gps.posicion.precision > IMPRECISION_AVISO_M && (
             <Notice variant="info" icon="ubicacion" role="status">

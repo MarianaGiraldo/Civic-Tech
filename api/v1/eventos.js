@@ -4,6 +4,8 @@ import { json } from '../_lib/http.js';
 
 const RADIO_POR_DEFECTO_M = 1000;
 const RADIO_MAXIMO_M = 5000;
+/** Máximo de eventos por respuesta: quedan los más cercanos. La PWA lo repite en `TOPE_EVENTOS`. */
+export const TOPE_EVENTOS = 50;
 
 function numero(texto) {
   if (texto === null || texto.trim() === '') return NaN;
@@ -12,7 +14,8 @@ function numero(texto) {
 
 /**
  * GET /api/v1/eventos?lat=&lon=&radio= (US-17): eventos ACTIVOS y sin vencer a `radio` metros
- * o menos, del más cercano al más lejano, con el contador de vecinos.
+ * o menos, del más cercano al más lejano, con el contador de vecinos. Devuelve como máximo
+ * TOPE_EVENTOS (los más cercanos).
  */
 export const GET = protegido(async (request) => {
   const consulta = new URL(request.url).searchParams;
@@ -44,6 +47,7 @@ export const GET = protegido(async (request) => {
     where e.estado = 'ACTIVO'
       and e.vence_en > now()
       and extensions.st_dwithin(e.ubicacion, centro.punto, ${radio})
-    order by extensions.st_distance(e.ubicacion, centro.punto), e.creado_en`;
+    order by extensions.st_distance(e.ubicacion, centro.punto), e.creado_en
+    limit ${TOPE_EVENTOS}`;
   return json(200, eventos);
 });

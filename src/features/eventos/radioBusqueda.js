@@ -9,3 +9,6 @@ export function radioEfectivo(radio, precision) {
   const imprecision = Number.isFinite(precision) ? Math.ceil(precision) : 0;
   return Math.min(Math.max(radio, imprecision), RADIO_MAXIMO_M);
 }
+
+/** Máximo de eventos que devuelve GET /eventos (los más cercanos); igual que TOPE_EVENTOS en api/v1/eventos.js. */
+export const TOPE_EVENTOS = 50;

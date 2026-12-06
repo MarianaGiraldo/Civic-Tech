@@ -129,3 +129,31 @@
   background: transparent;
   cursor: pointer;
 }
+
+/* Primer elemento enfocable: invisible hasta recibir foco con el teclado. */
+.saltar {
+  position: fixed;
+  top: var(--espacio-8);
+  left: var(--espacio-8);
+  z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tamano-area-tactil);
+  padding: 0 var(--espacio-16);
+  border-radius: var(--radio-completo);
+  background: var(--accion-primaria);
+  color: var(--texto-invertido);
+  font: var(--tipo-boton);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+  outline: 3px solid var(--borde-foco);
+  outline-offset: 2px;
+}
+
+.panel:focus {
+  outline: none; /* recibe foco solo por programa, desde el enlace de salto */
+}

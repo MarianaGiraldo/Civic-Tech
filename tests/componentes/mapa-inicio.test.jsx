@@ -211,3 +211,35 @@ describe('HomePage: ubicación aproximada', () => {
     expect(screen.queryByText(/Ubicación aproximada/)).toBeNull();
   });
 });
+
+describe('HomePage: muchos eventos', () => {
+  const muchos = (n) => Array.from({ length: n }, (_, i) => ({ ...INCENDIO, id: `m${i}`, lat: 4.6 + i * 0.001 }));
+
+  it('con el tope de 50 eventos avisa que son los más cercanos', async () => {
+    abrir(muchos(50));
+    expect(await screen.findByRole('heading', { name: '50 eventos cerca de ti' })).toBeInTheDocument();
+    expect(screen.getByText('Mostramos los 50 eventos más cercanos.')).toBeInTheDocument();
+  });
+
+  it('con menos del tope no muestra ese aviso', async () => {
+    abrir(muchos(49));
+    expect(await screen.findByRole('heading', { name: '49 eventos cerca de ti' })).toBeInTheDocument();
+    expect(screen.queryByText(/más cercanos/)).toBeNull();
+  });
+});
+
+describe('HomePage: saltar a la lista', () => {
+  it('es el primer elemento enfocable y lleva el foco a la lista de eventos', async () => {
+    abrir([INCENDIO, ACCIDENTE]);
+    await screen.findByRole('heading', { name: '2 eventos cerca de ti' });
+    const enlace = screen.getByRole('link', { name: 'Saltar a la lista' });
+    const primero = document.querySelector('a[href], button, [tabindex="0"]');
+    expect(primero).toBe(enlace);
+
+    fireEvent.click(enlace);
+    const principal = screen.getByRole('main');
+    expect(principal).toHaveFocus();
+    expect(principal).toHaveAttribute('tabindex', '-1');
+    expect(window.location.hash).toBe('');
+  });
+});
