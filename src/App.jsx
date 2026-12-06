@@ -1,54 +1,51 @@
-// Pantalla provisional del esqueleto (#2): obtiene el token del dispositivo y lista las categorías.
-// Se reemplaza por las páginas reales a partir del #4.
-import { useEffect, useState } from 'react';
-import { obtenerCategorias } from './api/categorias.js';
+// Junta las páginas: decide cuál mostrar según la ruta y el consentimiento (US-10).
 import { Button } from './components/ui/Button.jsx';
 import { TopBar } from './components/ui/TopBar.jsx';
+import { useConsentimiento } from './features/privacidad/useConsentimiento.js';
+import { navegar, useRuta } from './hooks/useRuta.js';
+import { ConsentPage } from './pages/ConsentPage.jsx';
+import { HomePage } from './pages/HomePage.jsx';
+import { PushTestPage } from './pages/PushTestPage.jsx';
 import styles from './App.module.css';
 
+/** Pantalla a la que va la persona justo después de aceptar el aviso. */
+export const RUTA_TRAS_CONSENTIMIENTO = '/alertas/activar';
+
 export function App() {
-  const [estado, setEstado] = useState({ tipo: 'cargando' });
-  const [intento, setIntento] = useState(0);
+  const ruta = useRuta();
+  const consentimiento = useConsentimiento();
 
-  useEffect(() => {
-    let vigente = true;
-    setEstado({ tipo: 'cargando' });
-    obtenerCategorias()
-      .then((categorias) => vigente && setEstado({ tipo: 'listo', categorias }))
-      .catch(() => vigente && setEstado({ tipo: 'error' }));
-    return () => {
-      vigente = false;
-    };
-  }, [intento]);
+  // Herramienta del equipo para verificar el push (#3); no pide ubicación.
+  if (ruta === '/prueba-push') return <PushTestPage />;
 
-  return (
-    <>
-      <TopBar title="Civic Tech" />
-      <main className={styles.contenido}>
-        {estado.tipo === 'cargando' && <p role="status">Cargando…</p>}
-        {estado.tipo === 'error' && (
-          <div role="alert" className={styles.error}>
-            <p>No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.</p>
-            <Button onClick={() => setIntento((n) => n + 1)}>Reintentar</Button>
-          </div>
-        )}
-        {estado.tipo === 'listo' && (
-          <>
-            <h2 className={styles.subtitulo}>Categorías</h2>
-            <ul className={styles.lista}>
-              {estado.categorias.map((categoria) => (
-                <li key={categoria.id} className={styles.categoria}>
-                  {categoria.nombre}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {/* Provisional (#3): en iPhone la app instalada abre en "/" y no tiene barra de direcciones. */}
-        <a className={styles.enlace} href="/prueba-push">
-          Probar notificaciones
-        </a>
+  if (consentimiento.estado === 'cargando') {
+    return (
+      <main className={styles.centro}>
+        <p role="status">Cargando…</p>
       </main>
-    </>
-  );
+    );
+  }
+  if (consentimiento.estado === 'error') {
+    return (
+      <>
+        <TopBar title="Civic Tech" />
+        <main className={styles.centro} role="alert">
+          <p>No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.</p>
+          <Button onClick={consentimiento.reintentar}>Reintentar</Button>
+        </main>
+      </>
+    );
+  }
+  // Sin consentimiento no se muestra ninguna pantalla que pida GPS o notificaciones.
+  if (consentimiento.estado === 'pendiente') {
+    return (
+      <ConsentPage
+        aviso={consentimiento.aviso}
+        onDecidir={consentimiento.decidir}
+        onAceptado={() => navegar(RUTA_TRAS_CONSENTIMIENTO, { reemplazar: true })}
+      />
+    );
+  }
+
+  return <HomePage />;
 }
