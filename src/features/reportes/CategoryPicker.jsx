@@ -17,13 +17,16 @@ export function CategoryPicker({ categorias, value, onChange, error }) {
               onChange={() => onChange(categoria.id)}
               aria-invalid={error ? true : undefined}
             />
+            <span className={styles.marca} aria-hidden="true">
+              <Icon name="check" size={20} />
+            </span>
             <Icon name={categoria.icono} size={32} />
             {categoria.nombre}
           </label>
         ))}
       </div>
       {error && (
-        <p id="error-categoria" className={styles.error}>
+        <p id="error-categoria" className={styles.error} role="alert">
           <Icon name="gravedad-alta" /> {error}
         </p>
       )}

@@ -18,6 +18,9 @@ export function SeverityPicker({ value, onChange, error }) {
               onChange={() => onChange(valor)}
               aria-invalid={error ? true : undefined}
             />
+            <span className={styles.marca} aria-hidden="true">
+              <Icon name="check" size={20} />
+            </span>
             <span className={styles[valor]}>
               <Icon name={icono} size={32} />
             </span>
@@ -26,7 +29,7 @@ export function SeverityPicker({ value, onChange, error }) {
         ))}
       </div>
       {error && (
-        <p id="error-gravedad" className={styles.error}>
+        <p id="error-gravedad" className={styles.error} role="alert">
           <Icon name="gravedad-alta" /> {error}
         </p>
       )}

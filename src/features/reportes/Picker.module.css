@@ -49,10 +49,33 @@
   cursor: pointer;
 }
 
+/*
+ * Seleccionada: además del tinte, borde de 4 px (2 px + sombra interna, sin mover el contenido),
+ * texto en negrita y un check en la esquina, para que no dependa solo del color (WCAG 1.4.1).
+ */
 .opcion:has(input:checked) {
   border-color: var(--borde-accion);
+  box-shadow: inset 0 0 0 2px var(--borde-accion);
   background: var(--fondo-seleccion);
   font: var(--tipo-cuerpo-fuerte);
+}
+
+.marca {
+  position: absolute;
+  top: var(--espacio-4);
+  right: var(--espacio-4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radio-completo);
+  background: var(--accion-primaria);
+  color: var(--icono-invertido);
+}
+
+.opcion:has(input:checked) .marca {
+  display: flex;
 }
 
 .opcion:has(input:focus-visible) {
