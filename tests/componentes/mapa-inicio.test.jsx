@@ -1,6 +1,7 @@
 // US-17: el mapa del inicio muestra tu ubicación, marcadores reconocibles y agrupa eventos superpuestos.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import L from 'leaflet';
 import { App } from '../../src/App.jsx';
 import { agruparEventos } from '../../src/features/eventos/EventMap.jsx';
 import { conConsentimientoAceptado, usarApiFalsa } from './api-falsa.js';
@@ -88,6 +89,15 @@ describe('HomePage: mapa', () => {
     const grupo = await screen.findByTitle(/2 eventos aquí/);
     const yo = screen.getByRole('img', { name: 'Tu ubicación' }).closest('.leaflet-marker-icon');
     expect(Number(grupo.style.zIndex)).toBeGreaterThan(Number(yo.style.zIndex));
+    // y se dibuja desplazado hacia arriba para no tapar el punto de tu ubicación
+    expect(grupo.style.marginTop).toBe('-52px');
+    expect(yo.style.marginTop).toBe('-8px');
+  });
+
+  it('un evento lejos de tu ubicación no se desplaza', async () => {
+    abrir([{ ...INCENDIO, lat: 4.65 }]);
+    const marcador = await screen.findByTitle('Incendio, gravedad media');
+    expect(marcador.style.marginTop).toBe('-22px');
   });
 
   it('la insignia de gravedad es un ícono suelto, sin contenedor circular propio', async () => {
@@ -100,20 +110,11 @@ describe('HomePage: mapa', () => {
 });
 
 describe('HomePage: botón para volver a mi ubicación', () => {
-  it('está junto al zoom, con nombre accesible, y deshabilitado mientras el mapa está centrado', async () => {
+  it('está junto al zoom, con nombre accesible y activo, aunque el mapa ya esté centrado', async () => {
     abrir([]);
     const boton = await screen.findByRole('button', { name: 'Volver a mi ubicación' });
-    expect(boton).toBeDisabled();
+    expect(boton).toBeEnabled();
     expect(boton.closest('.leaflet-control-container')).not.toBeNull();
-  });
-
-  it('se habilita al alejar el zoom y vuelve a deshabilitarse al recentrar', async () => {
-    abrir([]);
-    const boton = await screen.findByRole('button', { name: 'Volver a mi ubicación' });
-    fireEvent.click(document.querySelector('.leaflet-control-zoom-out'));
-    await waitFor(() => expect(boton).toBeEnabled());
-    fireEvent.click(boton);
-    await waitFor(() => expect(boton).toBeDisabled());
   });
 
   it('no aparece sin ubicación real (GPS negado)', async () => {
@@ -124,5 +125,43 @@ describe('HomePage: botón para volver a mi ubicación', () => {
     render(<App />);
     await screen.findByRole('heading', { name: /cerca de ti/ });
     expect(screen.queryByRole('button', { name: 'Volver a mi ubicación' })).toBeNull();
+  });
+});
+
+describe('HomePage: encuadre del círculo', () => {
+  it('con el mapa ya medido, encuadra todo el círculo centrado en tu ubicación', async () => {
+    vi.spyOn(L.Map.prototype, 'getSize').mockReturnValue(L.point(800, 600));
+    const encuadre = vi.spyOn(L.Map.prototype, 'fitBounds');
+    try {
+      abrir([]); // precisión 2000 m → radio 2000 m
+      await screen.findByRole('img', { name: 'Tu ubicación' });
+      const limites = encuadre.mock.calls.at(-1)[0];
+      expect(limites.getCenter().lat).toBeCloseTo(4.6381, 4);
+      expect(limites.getCenter().lng).toBeCloseTo(-74.084, 4);
+      expect(limites.getSouthWest().distanceTo(limites.getNorthEast())).toBeGreaterThan(5000); // diagonal de 4 km × 4 km
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+describe('HomePage: ubicación aproximada', () => {
+  function conPrecision(precision) {
+    conConsentimientoAceptado();
+    usarGpsFalso({ lat: 4.6381, lon: -74.084, precision });
+    usarApiFalsa({ 'GET /eventos': () => [] });
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+  }
+
+  it('avisa cuando la precisión es peor que 1 km', async () => {
+    conPrecision(2500);
+    expect(await screen.findByText('Ubicación aproximada (±2,5 km). Activa el GPS para mayor precisión.')).toBeInTheDocument();
+  });
+
+  it('no avisa con un GPS preciso', async () => {
+    conPrecision(30);
+    await screen.findByRole('heading', { name: /cerca de ti/ });
+    expect(screen.queryByText(/Ubicación aproximada/)).toBeNull();
   });
 });

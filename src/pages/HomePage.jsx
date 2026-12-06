@@ -15,6 +15,12 @@ import layout from './Layout.module.css';
 /** Radio de la búsqueda en el inicio. */
 export const RADIO_INICIO_M = 1000;
 
+/** Por encima de esta imprecisión (m) se avisa que la ubicación es aproximada. */
+export const IMPRECISION_AVISO_M = 1000;
+
+/** "±2 km" o "±1,5 km". */
+const aKilometros = (m) => `±${(Math.round(m / 100) / 10).toLocaleString('es-CO')} km`;
+
 /** "3 eventos cerca de ti" (Figma 05); mientras carga, "Cerca de ti". */
 function tituloLista(cantidad) {
   if (cantidad == null) return 'Cerca de ti';
@@ -44,6 +50,11 @@ export function HomePage() {
               <p className={`${layout.ayuda} ${layout.soloCelular}`}>Desliza para ver los demás</p>
               <p className={`${layout.ayuda} ${layout.soloEscritorio}`}>Del más cercano al más lejano.</p>
             </>
+          )}
+          {ubicado && gps.posicion.precision > IMPRECISION_AVISO_M && (
+            <Notice variant="info" icon="ubicacion" role="status">
+              <p>Ubicación aproximada ({aKilometros(gps.posicion.precision)}). Activa el GPS para mayor precisión.</p>
+            </Notice>
           )}
           {sinGps && (
             <Notice variant="info" icon="ubicacion">
