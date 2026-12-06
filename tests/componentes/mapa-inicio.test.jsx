@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 import L from 'leaflet';
 import { App } from '../../src/App.jsx';
-import { agruparEventos } from '../../src/features/eventos/EventMap.jsx';
+import { agruparEventos, distanciaParaAgrupar, metrosPorPixel } from '../../src/features/eventos/EventMap.jsx';
 import { conConsentimientoAceptado, usarApiFalsa } from './api-falsa.js';
 import { usarGpsFalso } from './gps-falso.js';
 
@@ -44,6 +44,31 @@ describe('agruparEventos', () => {
     expect(grupos[0].eventos.map((e) => e.id)).toEqual(['e1', 'e2']);
     expect(grupos[0].gravedad).toBe('MEDIA');
     expect(grupos[1].gravedad).toBe('ALTA');
+  });
+
+  it('con una distancia mayor junta también los que quedan a 100 m', () => {
+    const a100 = { ...ACCIDENTE, lat: 4.60090 }; // ~100 m
+    expect(agruparEventos([INCENDIO, a100])).toHaveLength(2);
+    expect(agruparEventos([INCENDIO, a100], 150)).toHaveLength(1);
+  });
+
+  it('el radio de agrupación crece al alejar el zoom y no baja de 25 m al acercarlo', () => {
+    expect(metrosPorPixel(4.6, 15)).toBeCloseTo(4.76, 1);
+    expect(distanciaParaAgrupar(4.6, 15)).toBeGreaterThan(200); // 44 px a ~4,8 m/px
+    expect(distanciaParaAgrupar(4.6, 14)).toBeGreaterThan(distanciaParaAgrupar(4.6, 15));
+    expect(distanciaParaAgrupar(4.6, 19)).toBe(25);
+  });
+
+  it('con 60 eventos dispersos a lo largo de 1 km ningún par de grupos queda más cerca que el marcador', () => {
+    const eventos = Array.from({ length: 60 }, (_, i) => ({ ...INCENDIO, id: `x${i}`, lat: 4.6 + i * 0.00015, lon: -74.08 }));
+    const distancia = distanciaParaAgrupar(4.6, 15);
+    const grupos = agruparEventos(eventos, distancia);
+    expect(grupos.length).toBeLessThan(60);
+    for (let i = 0; i < grupos.length; i++) {
+      for (let j = i + 1; j < grupos.length; j++) {
+        expect(L.latLng(grupos[i].lat, grupos[i].lon).distanceTo([grupos[j].lat, grupos[j].lon])).toBeGreaterThan(distancia);
+      }
+    }
   });
 });
 

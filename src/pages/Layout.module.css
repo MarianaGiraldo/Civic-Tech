@@ -97,6 +97,9 @@
   .cuerpo {
     display: grid;
     grid-template-columns: 400px 1fr;
+    /* Una sola fila de la altura de la pantalla: sin esto crece con la lista y el panel nunca se desplaza. */
+    grid-template-rows: minmax(0, 1fr);
+    flex: none; /* si no, `flex: 1` ignora la altura y el cuerpo crece con la lista */
     height: calc(100dvh - 57px);
   }
 
