@@ -50,7 +50,7 @@ describe('Alertas al crear un evento (US-22)', () => {
         suscripcion: { endpoint: vecino.endpoint, keys: { p256dh: 'p', auth: 'a' } },
         payload: {
           titulo: 'Incendio a 400 m',
-          cuerpo: 'Gravedad alta. Toca para ver el detalle.',
+          cuerpo: 'Gravedad alta. Reporte nuevo cerca de tu zona. Toca para ver el detalle.',
           url: `/eventos/${cuerpo.evento_id}`,
         },
       },
@@ -216,8 +216,8 @@ describe('Alertas al crear un evento (US-22)', () => {
   });
 
   it.each([
-    ['BAJA', 'accidente_transito', 'Accidente de tránsito a 730 m', 'Gravedad baja. Toca para ver el detalle.'],
-    ['MEDIA', 'seguridad', 'Seguridad a 730 m', 'Gravedad media. Toca para ver el detalle.'],
+    ['BAJA', 'accidente_transito', 'Accidente de tránsito a 730 m', 'Gravedad baja. Reporte nuevo cerca de tu zona. Toca para ver el detalle.'],
+    ['MEDIA', 'seguridad', 'Incidente de seguridad a 730 m', 'Gravedad media. Reporte nuevo cerca de tu zona. Toca para ver el detalle.'],
   ])('el texto lleva la categoría, la distancia y la gravedad %s en palabras (pantalla 09)', async (gravedad, categoria, titulo, cuerpo) => {
     await vecinoSuscrito(Z, 1000);
     const reportante = await vecinoConConsentimiento(pedir);

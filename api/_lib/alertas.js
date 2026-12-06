@@ -1,14 +1,7 @@
 // Alertas de US-22 (D20, REQ-28): solo el reporte que crea el evento avisa a los vecinos.
 import { db } from './db.js';
 import { enviarPush, estaCaducada } from './push.js';
-
-const GRAVEDAD_EN_TEXTO = { BAJA: 'baja', MEDIA: 'media', ALTA: 'alta' };
-
-/** "a 400 m" con la distancia redondeada a 10 m; desde 1000 m, "a 1 km" (Figma 09). */
-function textoDistancia(metros) {
-  const redondeado = Math.round(metros / 10) * 10;
-  return redondeado >= 1000 ? 'a 1 km' : `a ${redondeado} m`;
-}
+import { textoAlerta } from './texto-alerta.js';
 
 /**
  * Avisa a las suscripciones activas cuya zona está a `radio_m` o menos del evento, sin contar
@@ -20,7 +13,7 @@ export async function avisarVecinos(eventoId, dispositivoQueReporto) {
   const destinatarios = await sql`
     select s.id, s.endpoint, s.p256dh, s.auth,
            extensions.st_distance(s.zona, e.ubicacion) as distancia_m,
-           c.nombre as categoria, e.gravedad
+           c.codigo as categoria, c.nombre as nombre_categoria, e.gravedad
     from evento e
     join categoria c on c.id = e.categoria_id
     join suscripcion_alerta s
@@ -34,11 +27,14 @@ export async function avisarVecinos(eventoId, dispositivoQueReporto) {
   // allSettled: si falla el registro de un destinatario, los demás igual cuentan.
   const resultados = await Promise.allSettled(
     destinatarios.map(async (destinatario) => {
-      // Pantalla 09: "Accidente de tránsito a 230 m" y "Gravedad alta. … Toca para ver el detalle.".
-      // El "Hace 4 min" del Figma lo pone el sistema con la hora de la notificación.
+      // Pantalla 09. El texto se arma en texto-alerta.js; la hora la pone el sistema con la notificación.
       const payload = {
-        titulo: `${destinatario.categoria} ${textoDistancia(destinatario.distancia_m)}`,
-        cuerpo: `Gravedad ${GRAVEDAD_EN_TEXTO[destinatario.gravedad]}. Toca para ver el detalle.`,
+        ...textoAlerta({
+          categoria: destinatario.categoria,
+          nombreCategoria: destinatario.nombre_categoria,
+          gravedad: destinatario.gravedad,
+          distanciaM: destinatario.distancia_m,
+        }),
         url: `/eventos/${eventoId}`,
       };
       let resultado;
