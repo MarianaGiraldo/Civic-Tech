@@ -24,3 +24,25 @@
 .iconoGrande {
   color: var(--texto-secundario);
 }
+
+/* Pantalla 15 (sin conexión): 24 px entre bloques y 12 px entre botones. */
+.pantalla {
+  display: grid;
+  gap: var(--espacio-24);
+}
+
+.mensaje,
+.emergencia {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.mensaje p,
+.emergencia p {
+  margin: 0;
+}
+
+.acciones {
+  display: grid;
+  gap: var(--espacio-12);
+}

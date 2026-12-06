@@ -16,3 +16,15 @@ body {
   outline: 3px solid var(--borde-foco);
   outline-offset: 2px;
 }
+
+/* Respeta "reducir movimiento" del sistema (RNF-10). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

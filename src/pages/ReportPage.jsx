@@ -83,26 +83,30 @@ export function ReportPage() {
     return (
       <>
         <TopBar title="Sin conexión" onBack={() => setEnvio({ estado: 'editando' })} />
-        <main className={styles.contenido}>
-          <span className={styles.iconoGrande}>
-            <Icon name="sin-conexion" size={32} />
-          </span>
-          <h2 className={styles.titulo} role="alert">
-            Tu reporte no se ha enviado
-          </h2>
-          <p>Revisa tus datos o el wifi. Conservamos tu selección mientras sigues aquí; no hemos avisado a nadie.</p>
-          <Notice variant="peligro" icon="telefono">
+        <main className={`${styles.contenido} ${styles.pantalla}`}>
+          {/* El contenedor anuncia el error al aparecer; el título sigue siendo un encabezado. */}
+          <div role="alert" className={styles.mensaje}>
+            <span className={styles.iconoGrande}>
+              <Icon name="sin-conexion" size={32} />
+            </span>
+            <h2 className={styles.titulo}>Tu reporte no se ha enviado</h2>
+            <p>Revisa tus datos o el wifi. Conservamos tu selección mientras sigues aquí; no hemos avisado a nadie.</p>
+          </div>
+          <div className={styles.acciones}>
+            <Button block onClick={() => enviar()}>
+              Reintentar envío
+            </Button>
+            <Button block variant="secundario" onClick={() => setEnvio({ estado: 'editando' })}>
+              Volver al reporte
+            </Button>
+          </div>
+          {/* Antes había un aviso rojo que repetía este botón; queda solo la frase del Figma junto al botón. */}
+          <div className={styles.emergencia}>
             <p>Si hay una emergencia, llama al 123.</p>
-          </Notice>
-          <Button block onClick={() => enviar()}>
-            Reintentar envío
-          </Button>
-          <Button block variant="secundario" onClick={() => setEnvio({ estado: 'editando' })}>
-            Volver al reporte
-          </Button>
-          <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
-            Llamar al 123
-          </Button>
+            <Button href="tel:123" variant="peligro" block icon={<Icon name="telefono" />}>
+              Llamar al 123
+            </Button>
+          </div>
         </main>
       </>
     );
