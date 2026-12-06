@@ -18,35 +18,3 @@
   grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr));
   gap: var(--espacio-8);
 }
-
-.opcion {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tamano-area-tactil);
-  padding: var(--espacio-8);
-  border: 2px solid var(--borde-control);
-  border-radius: var(--radio-control);
-  font: var(--tipo-etiqueta);
-  cursor: pointer;
-}
-
-.opcion input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.opcion:has(input:checked) {
-  border-color: var(--borde-accion);
-  background: var(--fondo-seleccion);
-  font: var(--tipo-cuerpo-fuerte);
-}
-
-.opcion:has(input:focus-visible) {
-  outline: 3px solid var(--borde-foco);
-  outline-offset: 2px;
-}

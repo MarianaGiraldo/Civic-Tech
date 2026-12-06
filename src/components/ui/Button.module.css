@@ -24,6 +24,7 @@
   background: var(--accion-primaria);
 }
 
+.primario:hover,
 .primario:active {
   background: var(--accion-primaria-presionada);
 }
@@ -34,6 +35,7 @@
   border-color: var(--borde-accion);
 }
 
+.secundario:hover,
 .secundario:active {
   background: var(--fondo-seleccion);
 }
@@ -43,6 +45,7 @@
   background: var(--peligro-fuerte);
 }
 
+.peligro:hover,
 .peligro:active {
   background: var(--peligro-presionado);
 }
@@ -53,9 +56,13 @@
   padding-inline: var(--espacio-12);
 }
 
+.texto:hover {
+  background: var(--fondo-seleccion);
+}
+
 .boton:disabled {
   color: var(--texto-deshabilitado);
   background: var(--fondo-superficie);
-  border-color: transparent;
+  border-color: var(--borde-sutil);
   cursor: default;
 }
