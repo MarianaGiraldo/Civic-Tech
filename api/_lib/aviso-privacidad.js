@@ -3,13 +3,14 @@
 // Cambiar el texto obliga a cambiar la versión, y la PWA vuelve a pedir el consentimiento.
 
 export const AVISO_VIGENTE = {
-  version: '2026-12-01',
+  version: '2026-12-05',
   // Texto validado con usuarios (CLAUDE.md).
   resumen: 'Guardamos tu zona aproximada y la puedes borrar',
   secciones: [
     {
       titulo: 'Responsable de los datos',
-      texto: '[PENDIENTE: nombre del responsable de los datos, identificación y dirección de contacto]',
+      texto:
+        'Universidad Nacional de Colombia, materia Sistemas de la información (equipo del proyecto Civic Tech).',
     },
     {
       titulo: 'Para qué usamos tus datos',
@@ -23,7 +24,8 @@ export const AVISO_VIGENTE = {
     },
     {
       titulo: 'Consultas y reclamos',
-      texto: '[PENDIENTE: canal para consultas y reclamos (correo o formulario) y plazo de respuesta]',
+      texto:
+        'Escribe a mgiraldo@unal.edu.co. Respondemos las consultas en máximo 10 días hábiles y los reclamos en máximo 15 días hábiles, como manda la Ley 1581 de 2012.',
     },
   ],
 };
