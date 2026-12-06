@@ -57,8 +57,11 @@ export function ReportPage() {
     setFaltaUbicacion(!ubicacion);
     if (!completo || !ubicacion) return;
     // Pantalla 15: sin conexión no se intenta. No hay cola (US-14 está fuera del MVP).
-    if (!enLinea) return setEnvio({ estado: 'sin-conexion' });
-    setEnvio({ estado: 'enviando' });
+    // Al reintentar desde la pantalla 15 se conserva esa pantalla mientras se envía: si no, parpadea el formulario.
+    const reintentos = envio.estado === 'sin-conexion' ? (envio.reintentos ?? 0) + 1 : 0;
+    const desdeSinConexion = envio.estado === 'sin-conexion';
+    if (!enLinea) return setEnvio({ estado: 'sin-conexion', reintentos });
+    setEnvio({ estado: 'enviando', desdeSinConexion, reintentos });
     try {
       const resultado = await enviarReporte({
         categoria_id: formulario.categoriaId,
@@ -68,7 +71,7 @@ export function ReportPage() {
       setEnvio({ estado: 'enviado', resultado });
     } catch (error) {
       // Un fallo de red no trae código HTTP: es la misma pantalla 15.
-      if (error.status === undefined) return setEnvio({ estado: 'sin-conexion' });
+      if (error.status === undefined) return setEnvio({ estado: 'sin-conexion', reintentos });
       setEnvio({
         estado: 'error',
         mensaje: ERRORES_DEL_SERVIDOR[error.status] ?? 'No pudimos enviar el reporte. Inténtalo de nuevo.',
@@ -78,7 +81,8 @@ export function ReportPage() {
 
   const volver = () => navegar('/');
 
-  if (envio.estado === 'sin-conexion') {
+  const enviandoDesdeSinConexion = envio.estado === 'enviando' && envio.desdeSinConexion;
+  if (envio.estado === 'sin-conexion' || enviandoDesdeSinConexion) {
     // Pantalla 15. La selección sigue en memoria mientras la persona no salga de la página.
     return (
       <>
@@ -92,8 +96,16 @@ export function ReportPage() {
             <h2 className={styles.titulo}>Tu reporte no se ha enviado</h2>
             <p>Revisa tus datos o el wifi. Conservamos tu selección mientras sigues aquí; no hemos avisado a nadie.</p>
           </div>
+          {/* Sin esto, reintentar sin señal parece que no hizo nada. */}
+          <p role="status" className={styles.estadoReintento}>
+            {enviandoDesdeSinConexion
+              ? 'Enviando…'
+              : envio.reintentos > 0
+                ? 'Seguimos sin conexión. Inténtalo de nuevo cuando vuelva la señal.'
+                : ''}
+          </p>
           <div className={styles.acciones}>
-            <Button block onClick={() => enviar()}>
+            <Button block onClick={() => enviar()} disabled={enviandoDesdeSinConexion}>
               Reintentar envío
             </Button>
             <Button block variant="secundario" onClick={() => setEnvio({ estado: 'editando' })}>
