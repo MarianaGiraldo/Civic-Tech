@@ -31,3 +31,10 @@
   fill: var(--fondo-seleccion);
   fill-opacity: 0.3;
 }
+
+.yo {
+  stroke: var(--fondo-base);
+  stroke-width: 3;
+  fill: var(--borde-accion);
+  fill-opacity: 1;
+}

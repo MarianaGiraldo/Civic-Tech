@@ -5,6 +5,7 @@ import { Notice } from '../components/ui/Notice.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
 import { EventList } from '../features/eventos/EventList.jsx';
 import { EventMap } from '../features/eventos/EventMap.jsx';
+import { radioEfectivo } from '../features/eventos/radioBusqueda.js';
 import { useNearbyEvents } from '../features/eventos/useNearbyEvents.js';
 import { CENTRO_POR_DEFECTO } from '../features/reportes/LocationStatus.jsx';
 import { useGeolocation } from '../hooks/useGeolocation.js';
@@ -24,7 +25,9 @@ export function HomePage() {
   const gps = useGeolocation();
   const sinGps = gps.estado === 'negado' || gps.estado === 'no-disponible';
   const centro = gps.estado === 'listo' ? gps.posicion : sinGps ? CENTRO_POR_DEFECTO : null;
-  const { cargando, eventos, error } = useNearbyEvents(centro, RADIO_INICIO_M);
+  const ubicado = gps.estado === 'listo';
+  const radio = radioEfectivo(RADIO_INICIO_M, ubicado ? gps.posicion.precision : 0);
+  const { cargando, eventos, error } = useNearbyEvents(centro, radio);
   const abrir = (id) => navegar(`/eventos/${id}`);
 
   return (
@@ -32,7 +35,7 @@ export function HomePage() {
       <TopBar title="Civic Tech" />
       <div className={layout.cuerpo}>
         <div className={layout.mapa}>
-          {centro && <EventMap center={centro} eventos={eventos} radio={RADIO_INICIO_M} onOpen={abrir} />}
+          {centro && <EventMap center={centro} eventos={eventos} radio={ubicado ? radio : undefined} miUbicacion={ubicado} onOpen={abrir} />}
         </div>
         <main className={layout.panel}>
           <h2 className={layout.titulo}>{tituloLista(!centro || cargando ? null : eventos.length)}</h2>
