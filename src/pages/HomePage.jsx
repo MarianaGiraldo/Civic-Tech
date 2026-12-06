@@ -1,51 +1,63 @@
-// Inicio provisional del esqueleto (#2): lista las categorías. Se reemplaza por el mapa y la lista en US-17 (#7).
-import { useEffect, useState } from 'react';
-import { obtenerCategorias } from '../api/categorias.js';
-import { Button } from '../components/ui/Button.jsx';
+// Inicio (pantalla 05, D1 en escritorio). US-17: eventos activos cerca, en mapa y lista.
+import { Icon } from '../components/ui/Icon.jsx';
+import { FloatingButton } from '../components/ui/FloatingButton.jsx';
+import { Notice } from '../components/ui/Notice.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
+import { EventList } from '../features/eventos/EventList.jsx';
+import { EventMap } from '../features/eventos/EventMap.jsx';
+import { useNearbyEvents } from '../features/eventos/useNearbyEvents.js';
+import { CENTRO_POR_DEFECTO } from '../features/reportes/LocationStatus.jsx';
+import { useGeolocation } from '../hooks/useGeolocation.js';
 import { navegar } from '../hooks/useRuta.js';
-import styles from './HomePage.module.css';
+import layout from './Layout.module.css';
+
+/** Radio de la búsqueda en el inicio. */
+export const RADIO_INICIO_M = 1000;
+
+/** "3 eventos cerca de ti" (Figma 05); mientras carga, "Cerca de ti". */
+function tituloLista(cantidad) {
+  if (cantidad == null) return 'Cerca de ti';
+  return cantidad === 1 ? '1 evento cerca de ti' : `${cantidad} eventos cerca de ti`;
+}
 
 export function HomePage() {
-  const [estado, setEstado] = useState({ tipo: 'cargando' });
-  const [intento, setIntento] = useState(0);
-
-  useEffect(() => {
-    let vigente = true;
-    setEstado({ tipo: 'cargando' });
-    obtenerCategorias()
-      .then((categorias) => vigente && setEstado({ tipo: 'listo', categorias }))
-      .catch(() => vigente && setEstado({ tipo: 'error' }));
-    return () => {
-      vigente = false;
-    };
-  }, [intento]);
+  const gps = useGeolocation();
+  const sinGps = gps.estado === 'negado' || gps.estado === 'no-disponible';
+  const centro = gps.estado === 'listo' ? gps.posicion : sinGps ? CENTRO_POR_DEFECTO : null;
+  const { cargando, eventos, error } = useNearbyEvents(centro, RADIO_INICIO_M);
+  const abrir = (id) => navegar(`/eventos/${id}`);
 
   return (
-    <>
+    <div className={layout.pagina}>
       <TopBar title="Civic Tech" />
-      <main className={styles.contenido}>
-        <Button onClick={() => navegar('/reportar')}>Reportar un incidente</Button>
-        {estado.tipo === 'cargando' && <p role="status">Cargando…</p>}
-        {estado.tipo === 'error' && (
-          <div role="alert" className={styles.error}>
-            <p>No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.</p>
-            <Button onClick={() => setIntento((n) => n + 1)}>Reintentar</Button>
-          </div>
-        )}
-        {estado.tipo === 'listo' && (
-          <>
-            <h2 className={styles.subtitulo}>Categorías</h2>
-            <ul className={styles.lista}>
-              {estado.categorias.map((categoria) => (
-                <li key={categoria.id} className={styles.categoria}>
-                  {categoria.nombre}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </main>
-    </>
+      <div className={layout.cuerpo}>
+        <div className={layout.mapa}>
+          {centro && <EventMap center={centro} eventos={eventos} radio={RADIO_INICIO_M} onOpen={abrir} />}
+        </div>
+        <main className={layout.panel}>
+          <h2 className={layout.titulo}>{tituloLista(!centro || cargando ? null : eventos.length)}</h2>
+          {centro && !cargando && eventos.length > 1 && (
+            <>
+              <p className={`${layout.ayuda} ${layout.soloCelular}`}>Desliza para ver los demás</p>
+              <p className={`${layout.ayuda} ${layout.soloEscritorio}`}>Del más cercano al más lejano.</p>
+            </>
+          )}
+          {sinGps && (
+            <Notice variant="info" icon="ubicacion">
+              <p>No tenemos tu ubicación: te mostramos el centro de Bogotá. Activa la ubicación para ver lo que pasa cerca.</p>
+            </Notice>
+          )}
+          {error && (
+            <Notice variant="peligro" role="alert">
+              <p>No pudimos cargar los eventos. Revisa tu conexión.</p>
+            </Notice>
+          )}
+          {!centro || cargando ? <p role="status">Buscando eventos cerca…</p> : <EventList eventos={eventos} onOpen={abrir} />}
+        </main>
+      </div>
+      <FloatingButton icon={<Icon name="mas" />} onClick={() => navegar('/reportar')}>
+        Reportar
+      </FloatingButton>
+    </div>
   );
 }

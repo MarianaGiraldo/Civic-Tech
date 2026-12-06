@@ -1,0 +1,12 @@
+.lista {
+  display: grid;
+  gap: var(--espacio-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vacia {
+  margin: 0;
+  color: var(--texto-secundario);
+}
