@@ -1,3 +1,4 @@
+import { OpcionSeleccionable } from '../../components/ui/OpcionSeleccionable.jsx';
 import styles from './RadiusPicker.module.css';
 
 export const RADIOS = [
@@ -13,10 +14,16 @@ export function RadiusPicker({ value = 500, onChange, disabled, legend = 'Radio 
       <legend className={styles.titulo}>{legend}</legend>
       <div className={styles.opciones}>
         {RADIOS.map(({ valor, texto }) => (
-          <label key={valor} className={styles.opcion}>
-            <input type="radio" name="radio" value={valor} checked={value === valor} onChange={() => onChange(valor)} />
+          <OpcionSeleccionable
+            key={valor}
+            layout="compacta"
+            name="radio"
+            value={valor}
+            checked={value === valor}
+            onChange={() => onChange(valor)}
+          >
             {texto}
-          </label>
+          </OpcionSeleccionable>
         ))}
       </div>
     </fieldset>

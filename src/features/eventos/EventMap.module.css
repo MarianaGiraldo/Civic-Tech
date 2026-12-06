@@ -39,7 +39,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
+  /* Absoluta, como la deja Leaflet: con `relative` cada marcador entra en el flujo y se corre 22 px más que el anterior. */
+  position: absolute;
   color: var(--texto-invertido);
   border: 3px solid var(--fondo-base);
   border-radius: var(--radio-completo);
@@ -127,6 +128,10 @@
 }
 
 .ventanaLista {
+  /* Con muchos eventos la lista se desplaza en vez de salirse del mapa (en celular el mapa mide 40vh). */
+  max-height: max(144px, calc(40vh - 144px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   gap: var(--espacio-4);
   margin: 0;
@@ -181,4 +186,10 @@
 
 .grupo {
   border-width: 4px;
+}
+
+@media (min-width: 1024px) {
+  .ventanaLista {
+    max-height: 50vh;
+  }
 }

@@ -30,6 +30,48 @@
   font: var(--tipo-titulo-2);
 }
 
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-8) var(--espacio-12);
+}
+
+.actualizar {
+  padding-block: var(--espacio-8);
+}
+
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation: none;
+  }
+}
+
+/* Vacío no ocupa espacio: se descuenta el hueco de la cuadrícula. */
+.estadoLista:empty {
+  margin-top: calc(-1 * var(--espacio-16));
+}
+
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .panel p {
   margin: 0;
 }
@@ -55,6 +97,9 @@
   .cuerpo {
     display: grid;
     grid-template-columns: 400px 1fr;
+    /* Una sola fila de la altura de la pantalla: sin esto crece con la lista y el panel nunca se desplaza. */
+    grid-template-rows: minmax(0, 1fr);
+    flex: none; /* si no, `flex: 1` ignora la altura y el cuerpo crece con la lista */
     height: calc(100dvh - 57px);
   }
 
@@ -83,4 +128,32 @@
   color: var(--icono-principal);
   background: transparent;
   cursor: pointer;
+}
+
+/* Primer elemento enfocable: invisible hasta recibir foco con el teclado. */
+.saltar {
+  position: fixed;
+  top: var(--espacio-8);
+  left: var(--espacio-8);
+  z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tamano-area-tactil);
+  padding: 0 var(--espacio-16);
+  border-radius: var(--radio-completo);
+  background: var(--accion-primaria);
+  color: var(--texto-invertido);
+  font: var(--tipo-boton);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+  outline: 3px solid var(--borde-foco);
+  outline-offset: 2px;
+}
+
+.panel:focus {
+  outline: none; /* recibe foco solo por programa, desde el enlace de salto */
 }

@@ -1,7 +1,7 @@
 // Mapa de eventos (Leaflet y teselas de OpenStreetMap). La lista es la vía accesible; el mapa la acompaña.
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { gravedad } from '../reportes/gravedades.js';
@@ -9,6 +9,8 @@ import styles from './EventMap.module.css';
 
 /** Eventos a esta distancia o menos (m) comparten un solo marcador. */
 export const DISTANCIA_AGRUPAR_M = 25;
+/** Lado (px) del marcador: dos marcadores más cerca que esto en pantalla se tapan y se juntan en uno. */
+const TAMANO_MARCADOR_PX = 44;
 /** Zoom con el que se abre el mapa y al que vuelve el botón de recentrar. */
 const ZOOM_INICIAL = 15;
 // jsdom no trae ResizeObserver.
@@ -18,11 +20,20 @@ class SinObservador {
 }
 const ORDEN = { BAJA: 1, MEDIA: 2, ALTA: 3 };
 
-/** Junta los eventos que están en el mismo punto (o a pocos metros) en un solo grupo. */
-export function agruparEventos(eventos) {
+/** Metros que cubre un píxel del mapa a esa latitud y zoom (proyección Web Mercator). */
+export const metrosPorPixel = (lat, zoom) => (156543.03392 * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
+
+/**
+ * Distancia (m) bajo la cual dos marcadores se tapan en pantalla con ese zoom. Nunca baja de
+ * DISTANCIA_AGRUPAR_M: con mucho zoom los marcadores no se tocan, pero los que están en el mismo punto sí.
+ */
+export const distanciaParaAgrupar = (lat, zoom) => Math.max(DISTANCIA_AGRUPAR_M, metrosPorPixel(lat, zoom) * TAMANO_MARCADOR_PX);
+
+/** Junta los eventos que están en el mismo punto (o a `distanciaM` metros o menos) en un solo grupo. */
+export function agruparEventos(eventos, distanciaM = DISTANCIA_AGRUPAR_M) {
   const grupos = [];
   for (const evento of eventos) {
-    const grupo = grupos.find((g) => L.latLng(g.lat, g.lon).distanceTo([evento.lat, evento.lon]) <= DISTANCIA_AGRUPAR_M);
+    const grupo = grupos.find((g) => L.latLng(g.lat, g.lon).distanceTo([evento.lat, evento.lon]) <= distanciaM);
     if (grupo) grupo.eventos.push(evento);
     else grupos.push({ lat: evento.lat, lon: evento.lon, eventos: [evento] });
   }
@@ -80,6 +91,8 @@ function ventanaDeGrupo(grupo, onOpen, popup) {
     lista.append(item);
   }
   caja.append(lista);
+  // La lista se desplaza dentro del popup: que la rueda y el arrastre no muevan ni acerquen el mapa.
+  L.DomEvent.disableScrollPropagation(caja);
   return caja;
 }
 
@@ -89,6 +102,8 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
   const capa = useRef(null);
   const centroActual = useRef(center);
   centroActual.current = center;
+  // Con más zoom los marcadores se separan en pantalla: al cambiar el zoom se vuelve a agrupar.
+  const [zoom, setZoom] = useState(ZOOM_INICIAL);
 
   // Encuadra todo el círculo de radio centrado en la ubicación; sin radio, el zoom inicial.
   const encuadrar = useRef(null);
@@ -112,7 +127,9 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapa.current);
     capa.current = L.layerGroup().addTo(mapa.current);
+    mapa.current.on('zoomend', () => setZoom(mapa.current.getZoom()));
     encuadrar.current();
+    setZoom(mapa.current.getZoom());
     // El contenedor puede cambiar de tamaño sin que la ventana cambie (diseño, panel, fuentes):
     // se recalcula el tamaño y, si el mapa seguía centrado en la ubicación, se vuelve a encuadrar.
     const observador = new (globalThis.ResizeObserver ?? SinObservador)(() => {
@@ -140,7 +157,7 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
     if (radio) {
       L.circle([center.lat, center.lon], { radius: radio, className: styles.radio, interactive: false }).addTo(capa.current);
     }
-    for (const grupo of agruparEventos(eventos)) {
+    for (const grupo of agruparEventos(eventos, distanciaParaAgrupar(center.lat, zoom))) {
       const sobreUsuario = miUbicacion && L.latLng(grupo.lat, grupo.lon).distanceTo([center.lat, center.lon]) <= DISTANCIA_AGRUPAR_M;
       const { titulo, icon } = marcadorDeEvento(grupo, selectedId, sobreUsuario);
       // Los eventos van por encima del punto de tu ubicación para que el contador siempre se lea.
@@ -168,7 +185,7 @@ export function EventMap({ center, eventos, radio, miUbicacion = false, selected
         }),
       }).addTo(capa.current);
     }
-  }, [eventos, radio, miUbicacion, selectedId, center.lat, center.lon, onOpen]);
+  }, [eventos, radio, miUbicacion, selectedId, center.lat, center.lon, onOpen, zoom]);
 
   // Botón "Volver a mi ubicación" junto a los controles de zoom. Solo con ubicación real y siempre
   // visible y activo (un botón deshabilitado se confunde con que no existe).

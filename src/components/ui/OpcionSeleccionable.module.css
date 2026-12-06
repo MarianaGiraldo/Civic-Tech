@@ -1,0 +1,96 @@
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tamano-area-tactil);
+  padding: var(--espacio-8);
+  border: 2px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--fondo-base);
+  color: var(--texto-principal);
+  font: var(--tipo-etiqueta);
+  text-align: center;
+  cursor: pointer;
+}
+
+.tarjeta {
+  flex-direction: column;
+  gap: var(--espacio-8);
+  min-height: 88px;
+  padding: var(--espacio-12) var(--espacio-8);
+  border-radius: var(--radio-tarjeta);
+}
+
+.compacta {
+  /* Deja sitio al check de la esquina para que el texto no lo toque con la letra al 150 %. */
+  padding-inline: var(--espacio-24);
+}
+
+.opcion input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.opcion:hover {
+  background: var(--fondo-superficie);
+}
+
+/* Seleccionada: borde de 4 px (2 px + sombra interna, sin mover el contenido), tinte, negrita y check. */
+.opcion:has(input:checked) {
+  border-color: var(--borde-accion);
+  box-shadow: inset 0 0 0 2px var(--borde-accion);
+  background: var(--fondo-seleccion);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.marca {
+  position: absolute;
+  top: var(--espacio-4);
+  right: var(--espacio-4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radio-completo);
+  background: var(--accion-primaria);
+  color: var(--icono-invertido);
+}
+
+.compacta .marca {
+  width: 20px;
+  height: 20px;
+}
+
+.opcion:has(input:checked) .marca {
+  display: flex;
+}
+
+.opcion:has(input:focus-visible) {
+  outline: 3px solid var(--borde-foco);
+  outline-offset: 2px;
+}
+
+.invalida {
+  border-color: var(--peligro-fuerte);
+}
+
+/* Deshabilitada: se sigue viendo cuál estaba elegida (check en gris). */
+.opcion:has(input:disabled) {
+  background: var(--fondo-superficie);
+  color: var(--texto-deshabilitado);
+  cursor: default;
+}
+
+.opcion:has(input:disabled:checked) {
+  border-color: var(--texto-deshabilitado);
+  box-shadow: inset 0 0 0 2px var(--texto-deshabilitado);
+}
+
+.opcion:has(input:disabled) .marca {
+  background: var(--texto-deshabilitado);
+}

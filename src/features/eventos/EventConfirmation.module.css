@@ -1,0 +1,33 @@
+.confirmacion {
+  display: grid;
+  gap: var(--espacio-12);
+  width: 100%;
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-titulo-3);
+}
+
+.botones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: var(--espacio-8);
+}
+
+.confirmacion p {
+  margin: 0;
+}
+
+.respuesta {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.respuestaTitulo {
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.nota {
+  color: var(--texto-secundario);
+}

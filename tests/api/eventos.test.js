@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../../api/_lib/db.js';
-import { cuerpoReporte, limpiarEventos, P, proyectar, vecinoConConsentimiento } from './ayudas.js';
+import { cuerpoReporte, limpiarEventos, nuevoDispositivo, P, proyectar, registrarReporte, vecinoConConsentimiento } from './ayudas.js';
 import { usarEnviadorFalso } from './falsos/enviador-push.js';
 import { nuevoToken, usarApi } from './servidor.js';
 
@@ -84,6 +84,31 @@ describe('GET /eventos (US-17)', () => {
     const token = await nuevoToken(pedir);
 
     expect((await pedir(`/eventos?${consulta}`, { token })).status).toBe(422);
+  });
+
+  it('devuelve como máximo 50 eventos y quedan los más cercanos, en orden', async () => {
+    const a = await vecinoConConsentimiento(pedir);
+    const dispositivoId = await nuevoDispositivo();
+    const ids = [];
+    for (let i = 0; i < 52; i++) {
+      // 90 m entre eventos (más que los 50 m de agrupación) hacia el norte.
+      const { evento_id: id } = await registrarReporte({ dispositivoId, punto: await proyectar(P, 90 * (i + 1)) });
+      ids.push(id);
+    }
+
+    const { status, cuerpo } = await cerca(a.token, { radio: 5000 });
+
+    expect(status).toBe(200);
+    expect(cuerpo).toHaveLength(50);
+    expect(cuerpo.map((e) => e.id)).toEqual(ids.slice(0, 50));
+  });
+
+  it('con 50 o menos eventos no recorta nada', async () => {
+    const a = await vecinoConConsentimiento(pedir);
+    const dispositivoId = await nuevoDispositivo();
+    for (let i = 0; i < 50; i++) await registrarReporte({ dispositivoId, punto: await proyectar(P, 90 * (i + 1)) });
+
+    expect((await cerca(a.token, { radio: 5000 })).cuerpo).toHaveLength(50);
   });
 
   it('sin radio usa 1000 m', async () => {
