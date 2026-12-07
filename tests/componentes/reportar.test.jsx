@@ -100,6 +100,32 @@ describe('US-01: reportar con 3 toques', () => {
     expect(screen.queryByText('Tu reporte ya está en el mapa. Los bomberos y la policía no reciben este aviso: si es grave, llama al 123.')).not.toBeInTheDocument();
   });
 
+  it('un 500 sin JSON (como el FUNCTION_INVOCATION_FAILED de Vercel) es un error del servidor, no "Sin conexión"', async () => {
+    usarGpsFalso();
+    abrirReporte();
+    const fetchFalso = globalThis.fetch;
+    vi.stubGlobal('fetch', (entrada, opciones = {}) =>
+      opciones.method === 'POST' && String(entrada).endsWith('/reportes')
+        ? Promise.resolve(
+            new Response('A server error has occurred\n\nFUNCTION_INVOCATION_FAILED', {
+              status: 500,
+              headers: { 'content-type': 'text/plain' },
+            }),
+          )
+        : fetchFalso(entrada, opciones),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const usuario = userEvent.setup();
+
+    await usuario.click(await screen.findByRole('radio', { name: 'Seguridad' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Baja' }));
+    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos enviar el reporte');
+    expect(screen.queryByText('Tu reporte no se ha enviado')).not.toBeInTheDocument();
+    expect(console.error).toHaveBeenCalledWith('/api/v1 respondió 500', expect.anything());
+  });
+
   it('sin conexión, al tocar Enviar muestra la pantalla 15 y no envía nada', async () => {
     usarGpsFalso();
     const llamadas = abrirReporte();

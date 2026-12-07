@@ -43,8 +43,21 @@ function conToken(ruta, opciones, token) {
 }
 
 async function leer(respuesta) {
-  const cuerpo = respuesta.status === 204 ? null : await respuesta.json();
-  if (!respuesta.ok) throw Object.assign(new Error(cuerpo?.error ?? respuesta.statusText), { status: respuesta.status });
+  // Un error del servidor puede venir sin JSON (por ejemplo, el texto de FUNCTION_INVOCATION_FAILED de Vercel).
+  // Si el JSON falla con una respuesta de error, igual se lanza con su código HTTP: así la PWA no lo
+  // confunde con un fallo de red, que es el único caso sin `status` (pantalla 15, Sin conexión).
+  let cuerpo = null;
+  if (respuesta.status !== 204) {
+    try {
+      cuerpo = await respuesta.json();
+    } catch (error) {
+      if (respuesta.ok) throw Object.assign(error, { status: respuesta.status });
+    }
+  }
+  if (!respuesta.ok) {
+    console.error(`/api/v1 respondió ${respuesta.status}`, cuerpo ?? respuesta.statusText);
+    throw Object.assign(new Error(cuerpo?.error ?? respuesta.statusText), { status: respuesta.status });
+  }
   return cuerpo;
 }
 
