@@ -1,0 +1,45 @@
+.prueba {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.prueba p {
+  margin: 0;
+}
+
+.titulo {
+  margin: 0;
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.nota {
+  color: var(--texto-secundario);
+}
+
+.estado:empty {
+  display: none;
+}
+
+.hecho {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  padding: var(--espacio-12);
+  border-radius: var(--radio-control);
+  color: var(--exito-fuerte);
+  background: var(--exito-suave);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.respuestas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-12);
+}
+
+.lista {
+  margin: 0;
+  padding-left: var(--espacio-24);
+  display: grid;
+  gap: var(--espacio-8);
+}

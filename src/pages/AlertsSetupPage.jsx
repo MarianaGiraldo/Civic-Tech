@@ -1,7 +1,8 @@
 // Configuración inicial de alertas (US-23): pantallas 03, "Permisos · radio · estado", 04 y 14.
 // Es el paso 2 de 2 (el 1 es el aviso de privacidad). Ubicación (o el punto en el mapa si la
 // niega), notificaciones y radio; "Ir al mapa" guarda si ya están las dos y lleva al inicio.
-import { useState } from 'react';
+// Al activar las notificaciones manda una alerta de prueba y pregunta si llegó (PruebaDeAlertas).
+import { useCallback, useState } from 'react';
 import { guardarSuscripcion } from '../api/alertas.js';
 import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
@@ -9,6 +10,7 @@ import { Notice } from '../components/ui/Notice.jsx';
 import { PointPickerMap } from '../components/ui/PointPickerMap.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
 import { IosInstallGuide } from '../features/alertas/IosInstallGuide.jsx';
+import { PruebaDeAlertas } from '../features/alertas/PruebaDeAlertas.jsx';
 import { iosSinInstalar } from '../features/alertas/plataforma.js';
 import { RadiusPicker } from '../features/alertas/RadiusPicker.jsx';
 import { usePushSubscription } from '../features/alertas/usePushSubscription.js';
@@ -44,6 +46,7 @@ export function AlertsSetupPage() {
   }
 
   const listo = Boolean(zona && suscripcionPush);
+  const suscripcionActual = useCallback(() => suscripcionPush, [suscripcionPush]);
 
   async function irAlMapa() {
     if (!listo) return navegar('/', { reemplazar: true });
@@ -102,9 +105,12 @@ export function AlertsSetupPage() {
           </h3>
           <p className={styles.nota}>Una sola alerta por cada incidente.</p>
           {suscripcionPush ? (
-            <p className={styles.hecho} role="status">
-              <Icon name="check" /> Alertas activadas
-            </p>
+            <>
+              <p className={styles.hecho} role="status">
+                <Icon name="check" /> Alertas activadas
+              </p>
+              <PruebaDeAlertas obtenerSuscripcion={suscripcionActual} automatica />
+            </>
           ) : push.estado === 'negado' ? (
             // Pantalla 14, dentro del paso.
             <Notice variant="advertencia" title="Las alertas están bloqueadas" role="alert">
