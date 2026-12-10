@@ -109,7 +109,11 @@ export function AlertsSetupPage() {
               <p className={styles.hecho} role="status">
                 <Icon name="check" /> Alertas activadas
               </p>
-              <PruebaDeAlertas obtenerSuscripcion={suscripcionActual} automatica />
+              <PruebaDeAlertas
+                obtenerSuscripcion={suscripcionActual}
+                automatica
+                siguiente="Listo. Ahora elige el radio y toca “Ir al mapa” para terminar."
+              />
             </>
           ) : push.estado === 'negado' ? (
             // Pantalla 14, dentro del paso.

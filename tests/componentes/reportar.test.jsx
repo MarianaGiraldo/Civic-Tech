@@ -350,3 +350,24 @@ describe('US-04: confirmación del caso sumado (pantalla 08)', () => {
     expect(screen.queryByText(/Avisamos a/)).not.toBeInTheDocument();
   });
 });
+
+describe('Lo que falta al tocar Enviar (prueba del 9 de diciembre, P5)', () => {
+  it('sin categoría lleva el foco a la primera categoría', async () => {
+    abrirReporte();
+    await screen.findByRole('radio', { name: /Incendio/ });
+    await userEvent.click(screen.getByRole('radio', { name: /Alta/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    expect(await screen.findByText('Elige qué pasa')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').find((r) => r.name === 'categoria')).toHaveFocus();
+  });
+
+  it('con categoría y sin gravedad lleva el foco a la primera gravedad', async () => {
+    abrirReporte();
+    await userEvent.click(await screen.findByRole('radio', { name: /Incendio/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    expect(await screen.findByText('Elige la gravedad para enviar')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').find((r) => r.name === 'gravedad')).toHaveFocus();
+  });
+});
