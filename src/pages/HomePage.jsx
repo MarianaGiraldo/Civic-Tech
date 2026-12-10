@@ -81,8 +81,9 @@ export function HomePage() {
       <TopBar
         title="Civic Tech"
         actions={
-          <button type="button" className={layout.accion} aria-label="Mis alertas" onClick={() => navegar('/mis-alertas')}>
+          <button type="button" className={layout.accion} onClick={() => navegar('/mis-alertas')}>
             <Icon name="campana" />
+            Mis alertas
           </button>
         }
       />

@@ -288,11 +288,15 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     expect(window.location.pathname).toBe('/alertas/activar');
   });
 
-  it('el inicio tiene un botón de solo ícono con aria-label para ir a Mis alertas', async () => {
+  it('el inicio tiene un botón con el texto "Mis alertas" a la vista para ir a Mis alertas', async () => {
     usarGpsFalso();
     abrir('/');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mis alertas' }));
+    const boton = await screen.findByRole('button', { name: 'Mis alertas' });
+    // El texto se ve, no solo el aria-label (prueba con usuarios del 9 de diciembre).
+    expect(boton).toHaveTextContent('Mis alertas');
+    expect(boton).not.toHaveAttribute('aria-label');
+    await userEvent.click(boton);
 
     expect(window.location.pathname).toBe('/mis-alertas');
   });
