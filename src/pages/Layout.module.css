@@ -117,16 +117,21 @@
   }
 }
 
+/* "Mis alertas" con texto visible: en la prueba del 9 de diciembre una persona no encontró la campana sola. */
 .accion {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--tamano-area-tactil);
-  height: var(--tamano-area-tactil);
+  gap: var(--espacio-8);
+  min-width: var(--tamano-area-tactil);
+  min-height: var(--tamano-area-tactil);
+  padding: 0 var(--espacio-12);
   border: 0;
   border-radius: var(--radio-completo);
-  color: var(--icono-principal);
+  color: var(--texto-accion);
   background: transparent;
+  font: var(--tipo-boton);
+  white-space: nowrap;
   cursor: pointer;
 }
 

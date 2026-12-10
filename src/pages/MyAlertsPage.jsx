@@ -1,4 +1,5 @@
 // Mis alertas (pantallas 21, 22 y 23): ver la suscripción, cambiar el radio, mover la zona y borrarla.
+// También deja mandar una alerta de prueba para revisar que el dispositivo las muestre.
 import { useEffect, useState } from 'react';
 import { borrarSuscripcion, guardarSuscripcion, obtenerSuscripcion } from '../api/alertas.js';
 import { Button } from '../components/ui/Button.jsx';
@@ -6,7 +7,9 @@ import { Icon } from '../components/ui/Icon.jsx';
 import { Notice } from '../components/ui/Notice.jsx';
 import { PointPickerMap } from '../components/ui/PointPickerMap.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
+import { PruebaDeAlertas } from '../features/alertas/PruebaDeAlertas.jsx';
 import { RadiusPicker } from '../features/alertas/RadiusPicker.jsx';
+import { usePushSubscription } from '../features/alertas/usePushSubscription.js';
 import { PRECISION_MAXIMA_M } from '../features/reportes/LocationStatus.jsx';
 import { useGeolocation } from '../hooks/useGeolocation.js';
 import { navegar } from '../hooks/useRuta.js';
@@ -18,6 +21,7 @@ export function MyAlertsPage() {
   const [moviendo, setMoviendo] = useState(false);
   const [porConfirmar, setPorConfirmar] = useState(null);
   const gps = useGeolocation({ activo: moviendo });
+  const { suscribir } = usePushSubscription();
 
   useEffect(() => {
     obtenerSuscripcion()
@@ -119,6 +123,7 @@ export function MyAlertsPage() {
                 {mensaje.texto}
               </p>
             )}
+            <PruebaDeAlertas obtenerSuscripcion={suscribir} />
             <section className={styles.borrar} aria-labelledby="titulo-ya-no">
               <h3 id="titulo-ya-no" className={styles.subtitulo}>
                 ¿Ya no quieres alertas?

@@ -288,12 +288,103 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     expect(window.location.pathname).toBe('/alertas/activar');
   });
 
-  it('el inicio tiene un botón de solo ícono con aria-label para ir a Mis alertas', async () => {
+  it('el inicio tiene un botón con el texto "Mis alertas" a la vista para ir a Mis alertas', async () => {
     usarGpsFalso();
     abrir('/');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mis alertas' }));
+    const boton = await screen.findByRole('button', { name: 'Mis alertas' });
+    // El texto se ve, no solo el aria-label (prueba con usuarios del 9 de diciembre).
+    expect(boton).toHaveTextContent('Mis alertas');
+    expect(boton).not.toHaveAttribute('aria-label');
+    await userEvent.click(boton);
 
     expect(window.location.pathname).toBe('/mis-alertas');
+  });
+});
+
+// Hallazgo de la prueba con tres dispositivos (9 de diciembre): el navegador tiene el permiso, pero
+// el sistema puede bloquear o retrasar la notificación. La app manda una alerta de prueba y pregunta.
+describe('Alerta de prueba (US-23)', () => {
+  function simularSistema(userAgent) {
+    Object.defineProperty(navigator, 'userAgent', { value: userAgent, configurable: true });
+  }
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';
+  const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36';
+
+  async function activarNotificaciones(rutas) {
+    usarGpsFalso();
+    usarPushFalso();
+    const llamadas = abrir('/alertas/activar', rutas);
+    await userEvent.click(await screen.findByRole('button', { name: 'Permitir notificaciones' }));
+    return llamadas;
+  }
+
+  it('al activar las notificaciones manda una alerta de prueba con la suscripción y pregunta si llegó', async () => {
+    const llamadas = await activarNotificaciones({ 'POST /push/prueba': () => ({ ok: true, status: 201, caducada: false }) });
+
+    expect(await screen.findByText(/¿Te llegó\?/)).toBeInTheDocument();
+    const pruebas = llamadas.filter((l) => l.metodo === 'POST' && l.ruta === '/push/prueba');
+    expect(pruebas).toHaveLength(1);
+    expect(pruebas[0].cuerpo).toEqual(SUSCRIPCION_PUSH);
+  });
+
+  it('con "Sí, me llegó" confirma que las alertas llegan y deja seguir al mapa', async () => {
+    await activarNotificaciones({ 'POST /push/prueba': () => ({ ok: true, status: 201, caducada: false }) });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sí, me llegó' }));
+
+    expect(screen.getByText('Las alertas llegan a este dispositivo.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ir al mapa' })).toBeEnabled();
+  });
+
+  it('con "No me llegó" en Android explica las notificaciones del navegador y el ahorro de batería', async () => {
+    simularSistema(ANDROID);
+    await activarNotificaciones({ 'POST /push/prueba': () => ({ ok: true, status: 201, caducada: false }) });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'No me llegó' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Tu dispositivo no está mostrando las alertas');
+    expect(screen.getByText(/Batería, elige “Sin restricciones”/)).toBeInTheDocument();
+    expect(screen.queryByText(/Configuración > Sistema > Notificaciones/)).not.toBeInTheDocument();
+  });
+
+  it('con "No me llegó" en Windows explica las notificaciones del sistema y No molestar', async () => {
+    simularSistema(WINDOWS);
+    await activarNotificaciones({ 'POST /push/prueba': () => ({ ok: true, status: 201, caducada: false }) });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'No me llegó' }));
+
+    expect(screen.getByText(/Configuración > Sistema > Notificaciones/)).toBeInTheDocument();
+    expect(screen.getByText('Que No molestar esté apagado.')).toBeInTheDocument();
+  });
+
+  it('"Enviar otra prueba" vuelve a mandar la alerta y a preguntar', async () => {
+    const llamadas = await activarNotificaciones({ 'POST /push/prueba': () => ({ ok: true, status: 201, caducada: false }) });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'No me llegó' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar otra prueba' }));
+
+    expect(await screen.findByText(/¿Te llegó\?/)).toBeInTheDocument();
+    expect(llamadas.filter((l) => l.ruta === '/push/prueba')).toHaveLength(2);
+  });
+
+  it('si el servicio de push rechaza la prueba lo dice y deja reintentar', async () => {
+    await activarNotificaciones({ 'POST /push/prueba': () => ({ ok: false, status: 403, caducada: false }) });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos enviar la alerta de prueba');
+    expect(screen.getByRole('button', { name: 'Enviar otra prueba' })).toBeInTheDocument();
+  });
+
+  it('en Mis alertas la prueba se manda solo cuando la persona toca "Probar alertas"', async () => {
+    usarPushFalso();
+    const llamadas = abrir('/mis-alertas', { 'POST /push/prueba': () => ({ ok: true, status: 201, caducada: false }) });
+
+    const boton = await screen.findByRole('button', { name: 'Probar alertas' });
+    expect(llamadas.filter((l) => l.ruta === '/push/prueba')).toHaveLength(0);
+
+    await userEvent.click(boton);
+
+    expect(await screen.findByText(/¿Te llegó\?/)).toBeInTheDocument();
+    expect(llamadas.filter((l) => l.ruta === '/push/prueba')).toHaveLength(1);
   });
 });
