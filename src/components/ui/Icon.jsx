@@ -27,7 +27,12 @@ const TRAZOS = {
   candado: 'M6 11h12v10H6V11Zm2 0V8a4 4 0 1 1 8 0v3',
 };
 
-export function Icon({ name, label, size = 24, className }) {
+/**
+ * `size` en px con el texto del celular al 100 %. El ícono crece con el tamaño de texto del celular (rem, RNF-10):
+ * en la revisión de baja visión los íconos se quedaban pequeños al lado del texto grande. Los marcadores del mapa
+ * pasan `escalable={false}` porque Leaflet los ubica con medidas fijas.
+ */
+export function Icon({ name, label, size = 24, escalable = true, className }) {
   const d = TRAZOS[name];
   if (!d) return null;
   return (
@@ -41,6 +46,7 @@ export function Icon({ name, label, size = 24, className }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={escalable ? { width: `${size / 16}rem`, height: `${size / 16}rem`, flexShrink: 0 } : undefined}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

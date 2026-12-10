@@ -1,4 +1,7 @@
 .aviso {
+  /* Con container-type el ancho ya no sale del contenido: el aviso ocupa todo el ancho que le dan. */
+  container-type: inline-size;
+  width: 100%;
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--espacio-12);
@@ -16,6 +19,16 @@
   display: grid;
   gap: var(--espacio-8);
   min-width: 0;
+}
+
+/*
+ * Con el texto del celular grande, la columna del ícono le quitaba ancho al texto y el botón del 123 partía
+ * "directamente" en dos. Si el aviso tiene menos de 18 veces el tamaño del texto, el ícono pasa arriba.
+ */
+@container (max-width: 18rem) {
+  .icono + .cuerpo {
+    grid-column: 1 / -1;
+  }
 }
 
 .cuerpo p {

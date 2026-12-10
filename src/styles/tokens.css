@@ -83,3 +83,20 @@
   --tipo-etiqueta: 500 1rem / 1.25rem var(--fuente);
   --tipo-boton: 600 1rem / 1.25rem var(--fuente);
 }
+
+/*
+ * "Aumentar contraste" del sistema (RNF-10, baja visión): los textos y bordes grises pasan a casi negro.
+ * Solo cambian los valores de las semánticas; los componentes no se tocan.
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --texto-secundario: var(--gris-900);
+    --texto-deshabilitado: var(--gris-700);
+    --borde-control: var(--gris-900);
+    --borde-sutil: var(--gris-700);
+    --icono-secundario: var(--gris-900);
+    --texto-accion: var(--azul-800);
+    --borde-accion: var(--azul-800);
+    --accion-primaria: var(--azul-800);
+  }
+}
