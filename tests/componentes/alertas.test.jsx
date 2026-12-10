@@ -275,19 +275,24 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     expect(puts(llamadas)[0].cuerpo).toEqual({ radio_m: 500, zona: { lat: 4.71234, lon: -74.05678 } });
   });
 
-  it('borrar la zona pregunta "¿Borrar tu zona?", llama a DELETE y muestra la zona borrada', async () => {
+  it('quitar las alertas pregunta, llama a DELETE, lleva la vista arriba y deja claro a dónde ir', async () => {
     const llamadas = abrir('/mis-alertas');
     const usuario = userEvent.setup();
 
-    await usuario.click(await screen.findByRole('button', { name: 'Borrar mi zona' }));
-    expect(screen.getByRole('alertdialog', { name: '¿Borrar tu zona?' })).toBeInTheDocument();
+    await usuario.click(await screen.findByRole('button', { name: 'Quitar mis alertas' }));
+    expect(screen.getByRole('alertdialog', { name: '¿Quitar tus alertas?' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
     expect(llamadas.some((l) => l.metodo === 'DELETE')).toBe(false);
 
-    await usuario.click(screen.getByRole('button', { name: 'Sí, borrar mi zona' }));
+    await usuario.click(screen.getByRole('button', { name: 'Sí, quitar mis alertas' }));
 
     expect(llamadas.filter((l) => l.metodo === 'DELETE')).toHaveLength(1);
-    expect(await screen.findByRole('heading', { name: 'Borramos tu zona' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Zona borrada' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Listo, ya no vas a recibir alertas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Alertas quitadas' })).toBeInTheDocument();
+    // Prueba del 9 de diciembre (P5): después de quitar la alerta no supo qué hacer.
+    expect(screen.getByRole('main')).toHaveFocus();
+    expect(screen.getByText('Toca “Volver al mapa” para seguir usando la app.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver al mapa' })).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Activar alertas otra vez' }));
     expect(window.location.pathname).toBe('/alertas/activar');
   });
@@ -296,7 +301,7 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     const llamadas = abrir('/mis-alertas');
     const usuario = userEvent.setup();
 
-    await usuario.click(await screen.findByRole('button', { name: 'Borrar mi zona' }));
+    await usuario.click(await screen.findByRole('button', { name: 'Quitar mis alertas' }));
     await usuario.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     expect(llamadas.some((l) => l.metodo === 'DELETE')).toBe(false);
@@ -328,6 +333,23 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     expect(screen.queryByRole('button', { name: 'Activar alertas' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Volver al mapa' }));
     expect(window.location.pathname).toBe('/');
+  });
+
+  it('el inicio tiene en el panel un botón para cambiar o quitar las alertas', async () => {
+    // Prueba del 9 de diciembre: dos personas mayores no encontraron "Mis alertas" en la barra de arriba.
+    usarGpsFalso();
+    abrir('/');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar o quitar mis alertas' }));
+    expect(window.location.pathname).toBe('/mis-alertas');
+  });
+
+  it('"Quitar mis alertas" aparece antes que la alerta de prueba', async () => {
+    abrir('/mis-alertas');
+
+    const borrar = await screen.findByRole('button', { name: 'Quitar mis alertas' });
+    const prueba = screen.getByRole('heading', { name: 'Alerta de prueba' });
+    expect(borrar.compareDocumentPosition(prueba) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('el inicio tiene un botón con el texto "Mis alertas" a la vista para ir a Mis alertas', async () => {
@@ -376,6 +398,8 @@ describe('Alerta de prueba (US-23)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, me llegó' }));
 
     expect(screen.getByText('Las alertas llegan a este dispositivo.')).toBeInTheDocument();
+    // Prueba del 9 de diciembre (P5): después de la prueba no sabía qué seguía.
+    expect(screen.getByText('Listo. Ahora elige el radio y toca “Ir al mapa” para terminar.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir al mapa' })).toBeEnabled();
   });
 

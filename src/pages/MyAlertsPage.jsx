@@ -1,6 +1,6 @@
 // Mis alertas (pantallas 21, 22 y 23): ver la suscripción, cambiar el radio, mover la zona y borrarla.
 // También deja mandar una alerta de prueba para revisar que el dispositivo las muestre.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { borrarSuscripcion, guardarSuscripcion, obtenerSuscripcion } from '../api/alertas.js';
 import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
@@ -74,7 +74,16 @@ export function MyAlertsPage() {
     }
   }
 
-  const titulos = { confirmando: 'Borrar mi zona', borrada: 'Zona borrada' };
+  // Prueba del 9 de diciembre (P5): "Borrar" estaba al final de la página y la confirmación y el "Listo" aparecían
+  // arriba, fuera de la vista; con la letra grande la persona no veía nada y no sabía a dónde ir.
+  const inicio = useRef(null);
+  useEffect(() => {
+    if (estado.tipo !== 'confirmando' && estado.tipo !== 'borrada') return;
+    window.scrollTo?.({ top: 0 });
+    inicio.current?.focus({ preventScroll: true });
+  }, [estado.tipo]);
+
+  const titulos = { confirmando: 'Quitar mis alertas', borrada: 'Alertas quitadas' };
   const cancelarBorrado = () => setEstado((e) => ({ ...e, tipo: 'activa' }));
 
   return (
@@ -83,7 +92,7 @@ export function MyAlertsPage() {
         title={titulos[estado.tipo] ?? 'Mis alertas'}
         onBack={estado.tipo === 'confirmando' ? cancelarBorrado : () => navegar('/')}
       />
-      <main className={styles.contenido}>
+      <main className={styles.contenido} ref={inicio} tabIndex={-1}>
         {estado.tipo === 'cargando' && <p role="status">Cargando…</p>}
         {estado.tipo === 'error' && (
           <Notice variant="peligro" role="alert">
@@ -140,30 +149,32 @@ export function MyAlertsPage() {
                 {mensaje.texto}
               </p>
             )}
-            <PruebaDeAlertas obtenerSuscripcion={suscribir} />
             <section className={styles.borrar} aria-labelledby="titulo-ya-no">
               <h3 id="titulo-ya-no" className={styles.subtitulo}>
                 ¿Ya no quieres alertas?
               </h3>
-              <p>Si la borras, dejas de recibir alertas. Puedes seguir viendo el mapa y reportando.</p>
+              {/* Prueba del 9 de diciembre (P5): "Borrar mi zona" no se entendía. Se dice lo que pasa: no llegan más alertas. */}
+              <p>Si las quitas, dejamos de enviarte alertas y borramos la zona que guardamos. Puedes seguir viendo el mapa y reportando.</p>
               <Button block variant="secundario" icon={<Icon name="basura" />} onClick={() => setEstado((e) => ({ ...e, tipo: 'confirmando' }))}>
-                Borrar mi zona
+                Quitar mis alertas
               </Button>
             </section>
+            {/* La alerta de prueba va después: en la prueba del 9 de diciembre "Borrar mi zona" quedaba muy abajo. */}
+            <PruebaDeAlertas obtenerSuscripcion={suscribir} />
           </>
         )}
 
         {estado.tipo === 'confirmando' && (
           <section role="alertdialog" aria-labelledby="titulo-borrar" aria-describedby="texto-borrar" className={styles.confirmar}>
             <h2 id="titulo-borrar" className={styles.titulo}>
-              ¿Borrar tu zona?
+              ¿Quitar tus alertas?
             </h2>
             <p id="texto-borrar">
-              Vamos a borrar la zona que guardamos y vas a dejar de recibir alertas. Si cambias de opinión, puedes activarlas otra
+              Vas a dejar de recibir alertas y vamos a borrar la zona que guardamos. Si cambias de opinión, puedes activarlas otra
               vez.
             </p>
             <Button block variant="peligro" onClick={borrar} icon={<Icon name="basura" />}>
-              Sí, borrar mi zona
+              Sí, quitar mis alertas
             </Button>
             <Button block variant="secundario" onClick={cancelarBorrado}>
               Cancelar
@@ -173,9 +184,9 @@ export function MyAlertsPage() {
 
         {estado.tipo === 'borrada' && (
           <>
-            <Notice variant="exito" title="Borramos tu zona" role="status">
-              <p>Ya no vas a recibir alertas. Puedes seguir viendo los eventos cercanos en el mapa y reportando.</p>
-              <p>Si cambias de opinión, puedes activar las alertas otra vez.</p>
+            <Notice variant="exito" title="Listo, ya no vas a recibir alertas" role="status">
+              <p>Borramos tu zona. Puedes seguir viendo los eventos cercanos en el mapa y reportando.</p>
+              <p>Toca “Volver al mapa” para seguir usando la app.</p>
             </Notice>
             <Button block onClick={() => navegar('/')}>
               Volver al mapa

@@ -112,6 +112,10 @@ export function HomePage() {
             )}
           </div>
           {actualizadoEn && !error && <p className={layout.ayuda}>{textoActualizado(actualizadoEn, ahora)}</p>}
+          {/* Prueba del 9 de diciembre: tres de cinco personas no encontraron "Mis alertas" arriba. Aquí está a la vista. */}
+          <Button block variant="secundario" icon={<Icon name="campana" />} onClick={() => navegar('/mis-alertas')}>
+            Cambiar o quitar mis alertas
+          </Button>
           {centro && !cargando && eventos.length > 1 && (
             <>
               <p className={`${layout.ayuda} ${layout.soloCelular}`}>Desliza para ver los demás</p>

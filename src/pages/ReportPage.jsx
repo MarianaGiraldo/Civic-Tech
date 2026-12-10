@@ -55,7 +55,16 @@ export function ReportPage() {
     if (envio.estado === 'enviando') return;
     const completo = formulario.validar();
     setFaltaUbicacion(!ubicacion);
-    if (!completo || !ubicacion) return;
+    if (!completo) {
+      // Prueba del 9 de diciembre (P5, baja visión): tocó Enviar sin categoría y el error quedó arriba, fuera de la
+      // pantalla. Se lleva la vista y el foco a la primera opción que falta.
+      const nombre = formulario.categoriaId ? 'gravedad' : 'categoria';
+      const primera = document.querySelector(`input[name="${nombre}"]`);
+      primera?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      primera?.focus({ preventScroll: true });
+      return;
+    }
+    if (!ubicacion) return;
     // Pantalla 15: sin conexión no se intenta. No hay cola (US-14 está fuera del MVP).
     // Al reintentar desde la pantalla 15 se conserva esa pantalla mientras se envía: si no, parpadea el formulario.
     const reintentos = envio.estado === 'sin-conexion' ? (envio.reintentos ?? 0) + 1 : 0;

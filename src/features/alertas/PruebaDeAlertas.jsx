@@ -37,7 +37,7 @@ export const AYUDA_POR_SISTEMA = {
  * Con `automatica` manda la prueba apenas se monta (al terminar de activar las alertas);
  * sin ella espera a que la persona toque "Probar alertas" (Mis alertas).
  */
-export function PruebaDeAlertas({ obtenerSuscripcion, automatica = false }) {
+export function PruebaDeAlertas({ obtenerSuscripcion, automatica = false, siguiente }) {
   const [estado, setEstado] = useState(automatica ? 'enviando' : 'inicial');
   const yaEnviada = useRef(false);
 
@@ -75,9 +75,13 @@ export function PruebaDeAlertas({ obtenerSuscripcion, automatica = false }) {
       <div aria-live="polite" className={styles.estado}>
         {estado === 'enviando' && <p>Te estamos enviando una alerta de prueba…</p>}
         {estado === 'ok' && (
-          <p className={styles.hecho}>
-            <Icon name="check" /> Las alertas llegan a este dispositivo.
-          </p>
+          <>
+            <p className={styles.hecho}>
+              <Icon name="check" /> Las alertas llegan a este dispositivo.
+            </p>
+            {/* Prueba del 9 de diciembre (P5): después de la alerta de prueba no supo qué hacer. */}
+            {siguiente && <p>{siguiente}</p>}
+          </>
         )}
       </div>
 

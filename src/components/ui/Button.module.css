@@ -15,7 +15,7 @@
   /* Con el texto del celular grande, una palabra larga ("directamente") parte la línea en lugar de salirse. */
   max-width: 100%;
   overflow-wrap: anywhere;
-  hyphens: auto;
+  hyphens: manual;
 }
 
 .bloque {
