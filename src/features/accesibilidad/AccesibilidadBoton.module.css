@@ -1,0 +1,91 @@
+/* Panel que sube desde abajo, como en el celular. */
+.panel {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+  background: var(--fondo-base);
+  color: var(--texto-principal);
+}
+
+.panel::backdrop {
+  background: color-mix(in srgb, var(--texto-principal) 55%, transparent);
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-16);
+  padding: var(--espacio-24) var(--espacio-16) calc(var(--espacio-24) + env(safe-area-inset-bottom));
+}
+
+.contenido p {
+  margin: 0;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  margin: 0;
+  font: var(--tipo-titulo-2);
+}
+
+.grupo {
+  /* Un fieldset no se encoge por debajo de su contenido sin esto, y con la letra muy grande se salía. */
+  min-inline-size: 0;
+  display: grid;
+  gap: var(--espacio-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.subtitulo {
+  padding: 0;
+  margin-bottom: var(--espacio-8);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.opciones {
+  display: grid;
+  gap: var(--espacio-8);
+}
+
+.nota {
+  color: var(--texto-secundario);
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-12);
+  min-height: var(--tamano-area-tactil);
+  padding: var(--espacio-12);
+  border: 2px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  cursor: pointer;
+}
+
+.interruptor input {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--accion-primaria);
+}
+
+.textoInterruptor {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.textoInterruptor span {
+  color: var(--texto-secundario);
+}

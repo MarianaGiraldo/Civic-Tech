@@ -10,6 +10,7 @@ import { EventMap } from '../features/eventos/EventMap.jsx';
 import { radioEfectivo, TOPE_EVENTOS } from '../features/eventos/radioBusqueda.js';
 import { useNearbyEvents } from '../features/eventos/useNearbyEvents.js';
 import { CENTRO_POR_DEFECTO } from '../features/reportes/LocationStatus.jsx';
+import { AccesibilidadBoton } from '../features/accesibilidad/AccesibilidadBoton.jsx';
 import { useGeolocation } from '../hooks/useGeolocation.js';
 import { navegar } from '../hooks/useRuta.js';
 import layout from './Layout.module.css';
@@ -81,10 +82,13 @@ export function HomePage() {
       <TopBar
         title="Civic Tech"
         actions={
-          <button type="button" className={layout.accion} onClick={() => navegar('/mis-alertas')}>
-            <Icon name="campana" />
-            Mis alertas
-          </button>
+          <>
+            <AccesibilidadBoton className={layout.accion} />
+            <button type="button" className={layout.accion} onClick={() => navegar('/mis-alertas')}>
+              <Icon name="campana" />
+              Mis alertas
+            </button>
+          </>
         }
       />
       <div className={layout.cuerpo}>

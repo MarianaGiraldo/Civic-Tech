@@ -22,7 +22,8 @@
   align-content: start;
   gap: var(--espacio-16);
   padding: var(--espacio-16);
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  /* Espacio para el botón flotante, que crece con el texto del celular. */
+  padding-bottom: calc(48px + 3.5rem + env(safe-area-inset-bottom));
 }
 
 .titulo {
@@ -131,7 +132,8 @@
   color: var(--texto-accion);
   background: transparent;
   font: var(--tipo-boton);
-  white-space: nowrap;
+  /* Con el texto del celular grande, "Mis alertas" baja de línea en lugar de salirse de la pantalla. */
+  text-align: center;
   cursor: pointer;
 }
 

@@ -4,6 +4,25 @@
   box-sizing: border-box;
 }
 
+/*
+ * iPhone: Safari no pasa a las páginas el "Tamaño del texto" del celular a menos que la raíz use la fuente del
+ * sistema. Con esto los rem crecen con el ajuste de accesibilidad (RNF-10), igual que en Android. Base de 17 px.
+ */
+@supports (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+/* Tamaño de letra elegido en el panel de Accesibilidad. "Normal" deja el del celular. */
+html[data-texto='grande'] {
+  font-size: 150%;
+}
+
+html[data-texto='muy-grande'] {
+  font-size: 200%;
+}
+
 body {
   margin: 0;
   font: var(--tipo-cuerpo-regular);
@@ -26,12 +45,18 @@ body {
   font: var(--tipo-cuerpo-regular);
 }
 
-.leaflet-touch .leaflet-bar a,
-.leaflet-bar a {
+/* Con más especificidad que leaflet.css, que se carga después y los dejaba en 30 px. */
+.leaflet-container .leaflet-bar a,
+.leaflet-touch .leaflet-container .leaflet-bar a,
+.leaflet-container.leaflet-touch .leaflet-bar a {
   width: var(--tamano-area-tactil);
   height: var(--tamano-area-tactil);
   line-height: var(--tamano-area-tactil);
   font-size: 1.5rem;
+}
+
+:focus-visible {
+  box-shadow: 0 0 0 6px var(--fondo-base);
 }
 
 /* Respeta "reducir movimiento" del sistema (RNF-10). */

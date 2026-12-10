@@ -43,7 +43,7 @@ export function agruparEventos(eventos, distanciaM = DISTANCIA_AGRUPAR_M) {
   }));
 }
 
-const svg = (nombre, tamano) => renderToStaticMarkup(<Icon name={nombre} size={tamano} />);
+const svg = (nombre, tamano) => renderToStaticMarkup(<Icon name={nombre} size={tamano} escalable={false} />);
 
 function marcadorDeEvento(grupo, selectedId, sobreUsuario) {
   const g = gravedad(grupo.gravedad);

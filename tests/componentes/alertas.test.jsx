@@ -188,6 +188,29 @@ describe('AlertsSetupPage (US-23)', () => {
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
+  it('en iPhone fuera de la pantalla de inicio avisa que las alertas no quedan activas y no ofrece el radio', async () => {
+    // Prueba del 9 de diciembre (P4): elegía el radio en Safari y creía que había quedado guardado.
+    simularIphone({ standalone: false });
+    usarGpsFalso();
+    usarPushFalso();
+    const llamadas = abrir('/alertas/activar');
+
+    expect(await screen.findByRole('heading', { name: 'Tus alertas todavía no quedan activas' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: '500 m' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ir al mapa' }));
+    expect(puts(llamadas)).toHaveLength(0);
+  });
+
+  it('en iPhone con la app en la pantalla de inicio no muestra el aviso de alertas sin activar', async () => {
+    simularIphone({ standalone: true });
+    usarGpsFalso();
+    usarPushFalso();
+    abrir('/alertas/activar');
+
+    await screen.findByRole('button', { name: 'Permitir notificaciones' });
+    expect(screen.queryByRole('heading', { name: 'Tus alertas todavía no quedan activas' })).not.toBeInTheDocument();
+  });
+
   it('en iPhone con la app en la pantalla de inicio no muestra la guía', async () => {
     simularIphone({ standalone: true });
     usarGpsFalso();
@@ -286,6 +309,25 @@ describe('MyAlertsPage (US-23, pantallas 21 a 23)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Activar alertas' }));
 
     expect(window.location.pathname).toBe('/alertas/activar');
+  });
+
+  it('sin suscripción explica que el radio y el borrado aparecen al activar las alertas', async () => {
+    abrir('/mis-alertas', { 'GET /alertas/suscripcion': () => [404, { error: 'No tienes alertas activas' }] });
+
+    expect(await screen.findByText('Cuando las actives, aquí vas a poder cambiar el radio y borrar tu zona.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '¿Usas iPhone? Sigue estos 3 pasos' })).not.toBeInTheDocument();
+  });
+
+  it('en iPhone fuera de la pantalla de inicio y sin suscripción explica por qué y muestra la guía', async () => {
+    // Prueba del 9 de diciembre (P4): en Safari "Mis alertas" no mostraba nada para cambiar el radio ni borrar.
+    simularIphone({ standalone: false });
+    abrir('/mis-alertas', { 'GET /alertas/suscripcion': () => [404, { error: 'No tienes alertas activas' }] });
+
+    expect(await screen.findByText(/En iPhone, las alertas solo funcionan con la app en tu pantalla de inicio/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '¿Usas iPhone? Sigue estos 3 pasos' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Activar alertas' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Volver al mapa' }));
+    expect(window.location.pathname).toBe('/');
   });
 
   it('el inicio tiene un botón con el texto "Mis alertas" a la vista para ir a Mis alertas', async () => {

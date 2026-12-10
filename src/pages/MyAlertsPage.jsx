@@ -7,6 +7,8 @@ import { Icon } from '../components/ui/Icon.jsx';
 import { Notice } from '../components/ui/Notice.jsx';
 import { PointPickerMap } from '../components/ui/PointPickerMap.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
+import { IosInstallGuide } from '../features/alertas/IosInstallGuide.jsx';
+import { iosSinInstalar } from '../features/alertas/plataforma.js';
 import { PruebaDeAlertas } from '../features/alertas/PruebaDeAlertas.jsx';
 import { RadiusPicker } from '../features/alertas/RadiusPicker.jsx';
 import { usePushSubscription } from '../features/alertas/usePushSubscription.js';
@@ -89,14 +91,29 @@ export function MyAlertsPage() {
           </Notice>
         )}
 
-        {estado.tipo === 'sin-alertas' && (
-          <>
-            <p>No tienes alertas activas.</p>
-            <Button block onClick={() => navegar('/alertas/activar')}>
-              Activar alertas
-            </Button>
-          </>
-        )}
+        {estado.tipo === 'sin-alertas' &&
+          (iosSinInstalar() ? (
+            // Prueba del 9 de diciembre (P4): en Safari "Mis alertas" no mostraba el radio ni el borrado, y no decía por qué.
+            <>
+              <p>No tienes alertas activas.</p>
+              <p>
+                En iPhone, las alertas solo funcionan con la app en tu pantalla de inicio. Cuando la agregues, ábrela desde el
+                ícono y activa las alertas: ahí vas a poder cambiar el radio y borrar tu zona.
+              </p>
+              <IosInstallGuide />
+              <Button block variant="secundario" onClick={() => navegar('/')}>
+                Volver al mapa
+              </Button>
+            </>
+          ) : (
+            <>
+              <p>No tienes alertas activas.</p>
+              <p>Cuando las actives, aquí vas a poder cambiar el radio y borrar tu zona.</p>
+              <Button block onClick={() => navegar('/alertas/activar')}>
+                Activar alertas
+              </Button>
+            </>
+          ))}
 
         {estado.tipo === 'activa' && (
           <>

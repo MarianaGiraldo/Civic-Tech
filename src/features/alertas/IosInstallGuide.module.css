@@ -13,3 +13,17 @@
 .paso {
   font: var(--tipo-cuerpo-fuerte);
 }
+
+.otra summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tamano-area-tactil);
+  color: var(--texto-accion);
+  font: var(--tipo-cuerpo-fuerte);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.otra[open] summary {
+  margin-bottom: var(--espacio-8);
+}

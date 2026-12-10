@@ -33,6 +33,11 @@ export function PointPickerMap({ center, zoom = 17, label, confirmText = 'Usar e
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Prueba del 9 de diciembre (P3): movió el mapa sin querer y perdió el punto. Esto lo devuelve a donde empezó.
+  function volverAlInicio() {
+    mapa.current.setView([center.lat, center.lon], zoom);
+  }
+
   function confirmar() {
     const { lat, lng } = mapa.current.getCenter();
     onConfirm({ lat, lon: lng });
@@ -46,8 +51,12 @@ export function PointPickerMap({ center, zoom = 17, label, confirmText = 'Usar e
           <Icon name="ubicacion" size={40} />
         </span>
       </div>
+      <p className={styles.ayuda}>Arrastra el mapa hasta que el pin quede en el lugar.</p>
       <Button block variant="secundario" onClick={confirmar} icon={<Icon name="check" />}>
         {confirmText}
+      </Button>
+      <Button block variant="texto" onClick={volverAlInicio} icon={<Icon name="ubicacion" />}>
+        Volver al punto inicial
       </Button>
     </div>
   );

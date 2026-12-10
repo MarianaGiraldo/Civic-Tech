@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
 import { TopBar } from '../components/ui/TopBar.jsx';
+import { AccesibilidadBoton } from '../features/accesibilidad/AccesibilidadBoton.jsx';
 import styles from './ConsentPage.module.css';
+import layout from './Layout.module.css';
 
 export function ConsentPage({ aviso, onDecidir, onAceptado }) {
   const [rechazado, setRechazado] = useState(false);
@@ -53,7 +55,7 @@ export function ConsentPage({ aviso, onDecidir, onAceptado }) {
 
   return (
     <>
-      <TopBar title="Civic Tech" />
+      <TopBar title="Civic Tech" actions={<AccesibilidadBoton className={layout.accion} />} />
       <main className={styles.contenido}>
         <h2 className={styles.titulo}>Tu barrio, mejor informado.</h2>
         <p>Entérate de lo que pasa cerca y avisa a tus vecinos sin crear una cuenta.</p>
