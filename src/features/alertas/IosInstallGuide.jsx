@@ -1,10 +1,17 @@
 import { Notice } from '../../components/ui/Notice.jsx';
 import styles from './IosInstallGuide.module.css';
 
+// Pasos más detallados después de la prueba del 9 de diciembre: P4 (iPhone) no sabía cómo agregar la app a inicio.
 const PASOS = [
-  { titulo: '1. Abre en Safari', texto: 'Entra a Civic Tech desde Safari.' },
-  { titulo: '2. Toca Compartir', texto: 'Busca el botón de compartir del navegador.' },
-  { titulo: '3. Agrega a inicio', texto: 'Elige “Agregar a inicio”. Abre la app y permite las notificaciones.' },
+  { titulo: '1. Abre en Safari', texto: 'Entra a Civic Tech desde Safari, no desde otra app.' },
+  {
+    titulo: '2. Toca Compartir',
+    texto: 'Es el cuadrado con una flecha hacia arriba, en la barra de abajo de Safari (en iPad, arriba).',
+  },
+  {
+    titulo: '3. Agrega a inicio',
+    texto: 'Baja en el menú, elige “Agregar a inicio” y toca “Agregar”. Abre Civic Tech desde el ícono nuevo y permite las notificaciones.',
+  },
 ];
 
 /** Guía para iPhone fuera de la pantalla de inicio (pantalla 04, ADR 0003), dentro de la configuración. */

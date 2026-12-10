@@ -145,7 +145,19 @@ export function AlertsSetupPage() {
           </div>
         </section>
 
-        <RadiusPicker value={radio} onChange={setRadio} />
+        {enIosSinInstalar ? (
+          // Prueba del 9 de diciembre (P4): en Safari elegía el radio, tocaba "Ir al mapa" y creía que había quedado
+          // guardado. Sin la app en la pantalla de inicio no hay push y la suscripción no se puede guardar.
+          <Notice variant="advertencia" icon="campana" title="Tus alertas todavía no quedan activas">
+            <p>
+              En iPhone se activan desde la app en tu pantalla de inicio. Agrégala con los 3 pasos de arriba, ábrela desde el
+              ícono nuevo y activa las alertas ahí.
+            </p>
+            <p>Mientras tanto, puedes ver el mapa y reportar.</p>
+          </Notice>
+        ) : (
+          <RadiusPicker value={radio} onChange={setRadio} />
+        )}
 
         {guardado.estado === 'error' && (
           <Notice variant="peligro" role="alert">
