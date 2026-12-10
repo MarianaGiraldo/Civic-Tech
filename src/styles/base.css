@@ -14,6 +14,15 @@
   }
 }
 
+/* Tamaño de letra elegido en el panel de Accesibilidad. "Normal" deja el del celular. */
+html[data-texto='grande'] {
+  font-size: 150%;
+}
+
+html[data-texto='muy-grande'] {
+  font-size: 200%;
+}
+
 body {
   margin: 0;
   font: var(--tipo-cuerpo-regular);

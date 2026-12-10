@@ -100,3 +100,15 @@
     --accion-primaria: var(--azul-800);
   }
 }
+
+/* Lo mismo cuando la persona lo activa en el panel de Accesibilidad de la app. */
+:root[data-contraste='alto'] {
+    --texto-secundario: var(--gris-900);
+    --texto-deshabilitado: var(--gris-700);
+    --borde-control: var(--gris-900);
+    --borde-sutil: var(--gris-700);
+    --icono-secundario: var(--gris-900);
+    --texto-accion: var(--azul-800);
+    --borde-accion: var(--azul-800);
+    --accion-primaria: var(--azul-800);
+  }
